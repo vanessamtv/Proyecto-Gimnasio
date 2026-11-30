@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Recuperar contraseña')}"></head>
+<body class="auth-body">
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <p class="eyebrow">IMPERIUM CROSS / ACCESO</p>
+        <h1>Recupera tu acceso</h1>
+        <p class="muted auth-sub">Escribe tu correo. Generaremos un enlace de un solo uso, válido por 30 minutos.</p>
+        <div th:if="${error}" class="alert error" role="alert"><span th:text="${error}"></span></div>
+        <form th:action="@{/recuperar}" method="post">
+            <div class="field">
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" required autofocus placeholder="nombre@correo.com">
+            </div>
+            <button type="submit" class="btn primary full">Generar enlace →</button>
+        </form>
+        <p class="muted auth-foot">
+            También puedes pedir en recepción una contraseña temporal.<br>
+            <a th:href="@{/login}"><strong>Volver a iniciar sesión</strong></a>
+        </p>
+    </section>
+</main>
+</body>
+</html>

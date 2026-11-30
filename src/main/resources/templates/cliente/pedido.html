@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedido')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/cliente/pedidos}">← Mis pedidos</a>
+    <header class="page-heading"><div>
+        <p class="eyebrow" th:text="'PEDIDO #' + ${pedido.id} + ' · ' + ${#temporals.format(pedido.fechaPedido,'dd/MM/yyyy HH:mm')}">PEDIDO</p>
+        <h1 th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total,1,2)}">Total</h1>
+        <p class="muted" th:text="'Entrega: ' + ${pedido.direccionEntrega ?: 'Recojo en el box'}"></p></div>
+        <div class="actions"><span th:replace="~{fragmentos/ui :: estado(${pedido.estado})}"></span>
+            <button th:if="${pedido.estado.name() == 'PENDIENTE'}" type="button" class="btn danger" data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                    th:attr="data-action=@{/cliente/pedidos/{id}/cancelar(id=${pedido.id})},data-texto='¿Cancelar este pedido?'">Cancelar pedido</button></div>
+    </header>
+    <section class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Producto</th><th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+        <tbody><tr th:each="d : ${pedido.detalles}">
+            <td><div class="person"><img th:replace="~{fragmentos/ui :: imgProducto(${d.producto}, 'product-thumb')}">
+                    <span th:text="${d.producto.nombre}"></span></div></td><td th:text="${d.cantidad}"></td>
+            <td th:text="'S/ ' + ${#numbers.formatDecimal(d.precioUnitario,1,2)}"></td>
+            <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}"></td></tr>
+        </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragmentos/modal-confirmar :: modal}"></div>
+</body>
+</html>

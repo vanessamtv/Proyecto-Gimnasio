@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis WOD')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">ENTRENADOR / RF-08</p>
+            <h1>Mis entrenamientos WOD.</h1>
+            <p class="muted">Crea el WOD, agrega ejercicios con rondas, repeticiones y peso, y publícalo para una fecha.</p>
+        </div>
+        <div class="actions"><a th:href="@{/entrenador/wods/nuevo}" class="btn primary">+ Nuevo WOD</a></div>
+    </header>
+    <section class="card">
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>WOD</th><th>Tipo</th><th>Entrenador</th><th>Ejercicios</th><th>Resultados</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="w : ${wods}">
+                <td class="mono" th:text="${#temporals.format(w.fecha,'dd/MM/yyyy')}"></td>
+                <td><strong th:text="${w.nombre}"></strong><small class="cell-sub" th:if="${w.clase != null}" th:text="'Clase: ' + ${w.clase.nombre}"></small></td>
+                <td th:text="${#strings.replace(w.tipoEntrenamiento.name(),'_',' ')}"></td>
+                <td th:text="${w.entrenador.nombreCompleto}"></td>
+                <td th:text="${#lists.size(w.detalles)}"></td>
+                <td th:text="${#lists.size(w.resultados)}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${w.estado})}"></span></td>
+                <td class="right"><a class="btn small secondary" th:href="@{/entrenador/wods/{id}(id=${w.id})}">Ver</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(wods)}"><td colspan="8" class="empty"><strong>No hay WOD.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

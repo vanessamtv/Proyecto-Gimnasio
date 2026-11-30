@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pagos')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">MEMBRESÍAS / PAGOS</p>
+            <h1>Historial de pagos.</h1>
+            <p class="muted">Efectivo, Yape, Plin y transferencia. Los pagos se anulan, no se borran (RF-05.6).</p>
+        </div>
+    </header>
+    <section class="card">
+        <div class="toolbar">
+            <div class="pill-nav">
+                <a th:href="@{/admin/pagos}" th:classappend="${estado == null} ? 'activo'">Todos</a>
+                <a th:each="e : ${estados}" th:href="@{/admin/pagos(estado=${e})}" th:classappend="${estado == e} ? 'activo'"
+                   th:text="${#strings.capitalize(#strings.toLowerCase(e.name()))}">Estado</a>
+            </div>
+        </div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Cliente</th><th>Concepto</th><th>Método</th><th>Monto</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pagina.content}">
+                <td class="mono" th:text="${#temporals.format(p.fechaPago,'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${p.cliente.nombreCompleto}"></td>
+                <td><a class="name-link" th:href="${p.membresia != null} ? @{/admin/membresias/{id}(id=${p.membresia?.id})} : @{/admin/pedidos/{id}(id=${p.pedido?.id})}"
+                       th:text="${p.concepto}"></a></td>
+                <td th:text="${p.metodoPago} + (${p.referenciaOperacion != null} ? ' · ' + ${p.referenciaOperacion} : '')"></td>
+                <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,2)}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></td>
+                <td><div class="actions end nowrap">
+                    <form th:if="${p.estado.name() == 'PENDIENTE'}" th:action="@{/admin/pagos/{id}/confirmar(id=${p.id})}" method="post" class="inline-form">
+                        <button class="btn small primary">Confirmar</button></form>
+                    <form th:if="${p.estado.name() != 'ANULADO'}" th:action="@{/admin/pagos/{id}/anular(id=${p.id})}" method="post" class="inline-form">
+                        <button class="btn small danger">Anular</button></form>
+                </div></td>
+            </tr>
+            <tr th:if="${pagina.content.isEmpty()}"><td colspan="7" class="empty"><strong>No hay pagos.</strong></td></tr>
+            </tbody></table></div>
+        <nav th:replace="~{fragmentos/ui :: paginacion(${pagina}, '/admin/pagos')}"></nav>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

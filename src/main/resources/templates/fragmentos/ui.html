@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Etiqueta de color para cualquier estado (ACTIVA, PENDIENTE_PAGO, CANCELADO, etc.) -->
+<span th:fragment="estado(valor)" class="badge"
+      th:with="v=${valor != null ? valor.toString() : ''}"
+      th:classappend="${#lists.contains({'ACTIVA','ACTIVO','CONFIRMADO','PAGADO','ENTREGADO','ASISTIO','PUBLICADO','PROGRAMADA'}, v)} ? 'success'
+                     : (${#lists.contains({'PENDIENTE_PAGO','PENDIENTE','RESERVADA','BORRADOR'}, v)} ? 'warning'
+                     : (${#lists.contains({'CANCELADA','CANCELADO','ANULADO','NO_ASISTIO'}, v)} ? 'danger' : 'neutral'))"
+      th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(v, '_', ' ')))}">Estado</span>
+
+<!--
+    Imagen del producto. Si no tiene URL o el enlace falla (onerror), muestra una imagen alternativa.
+    Acepta URLs publicas (https://...) o rutas del proyecto (/img/productos/...).
+-->
+<img th:fragment="imgProducto(producto, clase)" th:class="${clase}"
+     th:src="${producto.imagen != null} ? @{${producto.imagen}} : @{/img/producto-sin-imagen.svg}"
+     th:alt="${producto.nombre}" loading="lazy"
+     onerror="this.onerror=null; this.src='/img/producto-sin-imagen.svg';">
+
+<!-- Paginacion de un Page de Spring Data. Mantiene los filtros q, estado y todos. -->
+<!-- Paginacion estilo Google: "Cr" + una "o" por pagina + "ss". Muestra hasta 10 paginas alrededor de la actual. -->
+<nav th:fragment="paginacion(pagina, ruta)" class="paginador" th:if="${pagina.totalPages > 1}" aria-label="Paginación"
+     th:with="actual=${pagina.number},
+              base=${pagina.number - 5 < pagina.totalPages - 10 ? pagina.number - 5 : pagina.totalPages - 10},
+              desde=${base < 0 ? 0 : base},
+              hasta=${desde + 9 > pagina.totalPages - 1 ? pagina.totalPages - 1 : desde + 9}">
+    <div class="paginador-fila">
+        <a th:if="${pagina.hasPrevious()}" class="paginador-flecha"
+           th:href="@{${ruta}(page=${actual - 1},q=${q},estado=${estado},todos=${todos})}" aria-label="Página anterior">
+            <span class="paginador-letra">‹</span><span class="paginador-texto">Anterior</span>
+        </a>
+        <span th:unless="${pagina.hasPrevious()}" class="paginador-flecha vacia" aria-hidden="true"></span>
+
+        <div class="paginador-paginas">
+            <span class="paginador-letra marca" aria-hidden="true">Cr</span>
+            <th:block th:each="n : ${#numbers.sequence(desde, hasta)}">
+                <a th:if="${n != actual}" class="paginador-pagina"
+                   th:href="@{${ruta}(page=${n},q=${q},estado=${estado},todos=${todos})}"
+                   th:attr="aria-label=|Ir a la página ${n + 1}|">
+                    <span class="paginador-letra">o</span><span class="paginador-num" th:text="${n + 1}">2</span>
+                </a>
+                <span th:if="${n == actual}" class="paginador-pagina activa" aria-current="page">
+                    <span class="paginador-letra">o</span><span class="paginador-num" th:text="${n + 1}">1</span>
+                </span>
+            </th:block>
+            <span class="paginador-letra marca" aria-hidden="true">ss</span>
+        </div>
+
+        <a th:if="${pagina.hasNext()}" class="paginador-flecha"
+           th:href="@{${ruta}(page=${actual + 1},q=${q},estado=${estado},todos=${todos})}" aria-label="Página siguiente">
+            <span class="paginador-letra">›</span><span class="paginador-texto">Siguiente</span>
+        </a>
+        <span th:unless="${pagina.hasNext()}" class="paginador-flecha vacia" aria-hidden="true"></span>
+    </div>
+    <p class="paginador-resumen"
+       th:text="|Mostrando ${actual * pagina.size + 1}–${actual * pagina.size + pagina.numberOfElements} de ${pagina.totalElements} registros|"></p>
+</nav>
+
+<!-- Grafico de progreso fisico con Chart.js (RF-09.4). Requiere la variable "historial". -->
+<th:block th:fragment="graficoProgreso">
+    <div class="chart-box" th:if="${#lists.size(historial) > 1}">
+        <canvas id="graficoProgreso" aria-label="Evolucion del peso y del porcentaje de grasa"></canvas>
+    </div>
+    <p class="muted card-body-pad" th:if="${#lists.size(historial) <= 1}">
+        El gráfico aparece cuando hay al menos dos evaluaciones.
+    </p>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        (() => {
+            const canvas = document.getElementById('graficoProgreso');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const fechas = /*[[${historial.![fechaEvaluacion.toString()]}]]*/ [];
+            const pesos = /*[[${historial.![peso]}]]*/ [];
+            const grasa = /*[[${historial.![porcentajeGrasa]}]]*/ [];
+            new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: fechas,
+                    datasets: [
+                        { label: 'Peso (kg)', data: pesos, borderColor: '#c72c39', backgroundColor: '#c72c3922', tension: .3, yAxisID: 'y' },
+                        { label: '% grasa', data: grasa, borderColor: '#33528a', backgroundColor: '#33528a22', tension: .3, yAxisID: 'y1', spanGaps: true }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        y: { position: 'left', title: { display: true, text: 'kg' } },
+                        y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '%' } }
+                    }
+                }
+            });
+        })();
+    </script>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva contraseña')}"></head>
+<body class="auth-body">
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <p class="eyebrow">IMPERIUM CROSS / ACCESO</p>
+        <h1>Nueva contraseña</h1>
+        <p class="muted auth-sub">Usa al menos 8 caracteres, con letras y números.</p>
+        <div th:if="${error}" class="alert error" role="alert"><span th:text="${error}"></span></div>
+        <form th:action="@{/restablecer}" th:object="${restablecer}" method="post" novalidate>
+            <input type="hidden" th:field="*{token}">
+            <div th:replace="~{fragmentos/campos :: campo('nueva','Nueva contraseña','password','',true)}"></div>
+            <div th:replace="~{fragmentos/campos :: campo('confirmar','Confirmar contraseña','password','',true)}"></div>
+            <button type="submit" class="btn primary full">Guardar contraseña →</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

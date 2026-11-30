@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Bebida energética sin azúcar">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15171c"/><stop offset="1" stop-color="#3a1f25"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="400" cy="320" r="250" fill="url(#l)"/>
+<rect x="320" y="170" width="160" height="300" rx="28" fill="#fff" opacity=".9"/><rect x="320" y="260" width="160" height="110" fill="#20734b"/><ellipse cx="400" cy="172" rx="80" ry="16" fill="#e6e8ed"/>
+<text x="40" y="560" font-size="26" font-weight="700" fill="#ffffff" opacity=".85" font-family="Arial">Bebida energética sin azúcar</text>
+<text x="760" y="60" font-size="20" font-weight="800" text-anchor="end" fill="#ff8792" font-family="Arial" letter-spacing="3">IMPERIUM CROSS</text>
+</svg>

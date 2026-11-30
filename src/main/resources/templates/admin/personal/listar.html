@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Personal')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="'PERSONAS / ' + ${#strings.toUpperCase(tipoPlural)}">PERSONAS</p>
+            <h1 th:text="${tipoPlural} + ' del box.'">Personal</h1>
+            <p class="muted">Cada uno tiene su perfil y una cuenta de acceso con su rol.</p>
+        </div>
+        <div class="actions"><a th:href="@{${ruta + '/nuevo'}}" class="btn primary" th:text="'+ Nuevo ' + ${#strings.toLowerCase(tipo)}">+ Nuevo</a></div>
+    </header>
+    <section class="card">
+        <div class="table-wrap"><table>
+            <thead><tr><th>Nombre</th><th>DNI</th><th>Especialidad</th><th>Correo</th><th>Asignados</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${personas}">
+                <td><div class="person"><span class="avatar" th:text="${p.iniciales}">AB</span>
+                    <span class="name-link" th:text="${p.nombreCompleto}"></span></div></td>
+                <td class="mono" th:text="${p.dni}"></td>
+                <td th:text="${p.especialidad ?: '-'}"></td>
+                <td th:text="${p.correo}"></td>
+                <td><span class="badge info" th:text="${asignados[p.id]} + (${tipo == 'Entrenador'} ? ' clientes' : ' pacientes')">0</span></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${p.activo ? 'ACTIVO' : 'INACTIVO'})}"></span></td>
+                <td><div class="actions end nowrap">
+                    <a class="btn small secondary" th:href="@{${ruta + '/' + p.id + '/editar'}}">Editar</a>
+                    <form th:action="@{${ruta + '/' + p.id + '/estado'}}" method="post" class="inline-form">
+                        <input type="hidden" name="activo" th:value="${!p.activo}">
+                        <button class="btn small" th:classappend="${p.activo} ? 'danger' : 'primary'" th:text="${p.activo} ? 'Desactivar' : 'Reactivar'">x</button>
+                    </form>
+                </div></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(personas)}"><td colspan="7" class="empty"><strong>No hay registros.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

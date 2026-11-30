@@ -1,22 +1,39 @@
 package pe.edu.utp.gimnasio.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import pe.edu.utp.gimnasio.model.Asistencia;
-import pe.edu.utp.gimnasio.model.Cliente;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import pe.edu.utp.gimnasio.model.*;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public interface AsistenciaRepository extends JpaRepository<Asistencia, Long> {
 
-    List<Asistencia> findByClienteOrderByFechaDescHoraEntradaDesc(Cliente cliente);
+    List<Asistencia> findByClienteIdOrderByFechaDescHoraEntradaDesc(Long clienteId);
 
-    Optional<Asistencia> findByClienteAndFechaAndHoraSalidaIsNull(Cliente cliente, LocalDate fecha);
+    List<Asistencia> findByHoraSalidaIsNullOrderByHoraEntradaAsc();
 
-    long countByClienteAndFechaBetween(Cliente cliente, LocalDate desde, LocalDate hasta);
+    List<Asistencia> findByFechaOrderByHoraEntradaDesc(LocalDate fecha);
 
-    List<Asistencia> findByFecha(LocalDate fecha);
+    List<Asistencia> findByClienteIdAndHoraSalidaIsNull(Long clienteId);
 
-    List<Asistencia> findByHoraSalidaIsNull();
+    long countByFecha(LocalDate fecha);
+
+    List<Asistencia> findByClienteIdAndFechaOrderByHoraEntradaDesc(Long clienteId, LocalDate fecha);
+
+    List<Asistencia> findTop100ByOrderByFechaDescHoraEntradaDesc();
+
+    long countByFechaAndHoraSalidaIsNull(LocalDate fecha);
+
+    long countByClienteIdAndFechaBetween(Long clienteId, LocalDate desde, LocalDate hasta);
+
+    long countByFechaBetween(LocalDate desde, LocalDate hasta);
+
+    @Query("""
+            SELECT a.fecha, COUNT(a) FROM Asistencia a
+            WHERE a.fecha BETWEEN :desde AND :hasta
+            GROUP BY a.fecha ORDER BY a.fecha
+            """)
+    List<Object[]> contarPorDia(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
 }

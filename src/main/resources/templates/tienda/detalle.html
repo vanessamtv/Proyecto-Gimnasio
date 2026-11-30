@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Producto')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/tienda(categoria=${producto.categoria.id})}">← Volver al catálogo</a>
+    <section class="card product-detail">
+        <div class="product-detail-media"><img th:replace="~{fragmentos/ui :: imgProducto(${producto}, '')}"></div>
+        <div class="product-detail-body">
+            <p class="eyebrow" th:text="${producto.categoria.nombre}">CATEGORÍA</p>
+            <h1 th:text="${producto.nombre}">Producto</h1>
+            <p class="muted" th:text="${producto.descripcion}"></p>
+            <p class="big-number" style="margin:18px 0" th:text="'S/ ' + ${#numbers.formatDecimal(producto.precio,1,2)}">S/ 0</p>
+            <p><span class="badge" th:classappend="${producto.stock > 0} ? 'success' : 'neutral'"
+                     th:text="${producto.stock > 0} ? ${producto.stock} + ' unidades disponibles' : 'Agotado'"></span></p>
+            <form th:if="${navCliente and producto.stock > 0}" th:action="@{/cliente/carrito/agregar}" method="post" class="inline-form" style="margin-top:20px">
+                <input type="hidden" name="productoId" th:value="${producto.id}">
+                <input type="hidden" name="irAlCarrito" value="true">
+                <label for="cantidad" class="small-text muted">Cantidad</label>
+                <input id="cantidad" type="number" name="cantidad" value="1" min="1" th:max="${producto.stock}" style="width:80px">
+                <button class="btn primary">Agregar al carrito</button>
+            </form>
+            <p th:if="${!navCliente}" class="muted small-text" style="margin-top:20px">Solo los clientes pueden comprar desde la tienda.</p>
+        </div>
+    </section>
+    <section class="section-gap" th:if="${!#lists.isEmpty(relacionados)}">
+        <h2 style="margin-bottom:16px">También en <span th:text="${producto.categoria.nombre}"></span></h2>
+        <div class="row g-4">
+            <div class="col-6 col-lg-3" th:each="p : ${relacionados}">
+                <a class="card product-card h-100 d-block" th:href="@{/tienda/{id}(id=${p.id})}">
+                    <div class="product-media"><img th:replace="~{fragmentos/ui :: imgProducto(${p}, '')}"></div>
+                    <div class="product-body"><strong th:text="${p.nombre}"></strong>
+                        <span class="product-price" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}"></span></div>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

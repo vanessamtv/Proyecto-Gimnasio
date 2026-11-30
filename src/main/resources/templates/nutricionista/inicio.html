@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis pacientes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">NUTRICIONISTA</p>
+        <h1 th:text="'Hola, ' + ${nutricionista.nombres} + '.'">Hola.</h1>
+        <p class="muted">Seguimiento nutricional de tus pacientes asignados.</p></div></header>
+    <div class="alert warning" th:unless="${habilitada}">
+        <span>El administrador deshabilitó el servicio de nutrición. Por ahora no puedes registrar evaluaciones ni planes.</span></div>
+
+    <th:block th:if="${habilitada}">
+    <section class="stats">
+        <div class="stat"><span>Pacientes asignados</span><strong th:text="${#lists.size(pacientes)}">0</strong><small>Vigentes</small></div>
+        <div class="stat"><span>Evaluaciones registradas</span><strong th:text="${totalEvaluaciones}">0</strong><small>Historial completo</small></div>
+        <div class="stat"><span>Planes activos</span><strong th:text="${planesActivos}">0</strong><small>Alimenticios</small></div>
+        <div class="stat" th:classappend="${!#lists.isEmpty(pendientes)} ? 'stat-dark'"><span>Seguimientos pendientes</span>
+            <strong th:text="${#lists.size(pendientes)}">0</strong><small>Sin evaluar en 30 días</small></div>
+    </section>
+
+    <div class="alert warning section-gap" th:if="${!#lists.isEmpty(pendientes)}">
+        <span><strong>Por evaluar:</strong>
+            <th:block th:each="a, it : ${pendientes}"><a class="name-link" th:href="@{/nutricionista/pacientes/{id}(id=${a.cliente.id})}" th:text="${a.cliente.nombreCompleto}"></a><th:block th:unless="${it.last}">, </th:block></th:block>
+        </span></div>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">MIS PACIENTES</p><h2>Pacientes asignados</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Paciente</th><th>Asignado desde</th><th class="right"></th></tr></thead>
+                <tbody><tr th:each="a : ${pacientes}">
+                    <td><div class="person"><span class="avatar" th:text="${a.cliente.iniciales}">AB</span>
+                        <div><strong th:text="${a.cliente.nombreCompleto}"></strong><small class="cell-sub" th:text="${a.cliente.edad} + ' años'"></small></div></div></td>
+                    <td class="mono" th:text="${#temporals.format(a.fechaInicio,'dd/MM/yyyy')}"></td>
+                    <td class="right"><a class="btn small primary" th:href="@{/nutricionista/pacientes/{id}(id=${a.cliente.id})}">Ver perfil</a></td></tr>
+                <tr th:if="${#lists.isEmpty(pacientes)}"><td colspan="3" class="empty"><strong>Sin pacientes asignados.</strong><span>El administrador los asigna desde la ficha del cliente.</span></td></tr>
+                </tbody></table></div></section>
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">SEGUIMIENTO</p><h2>Últimas evaluaciones</h2></div></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="e : ${evaluaciones}"><span><strong th:text="${e.cliente.nombreCompleto}"></strong><br>
+                    <small class="muted" th:text="${#temporals.format(e.fechaEvaluacion,'dd/MM/yyyy')} + ' · ' + ${e.peso} + ' kg · IMC ' + ${e.imc}"></small></span>
+                    <a class="btn small secondary" th:href="@{/nutricionista/pacientes/{id}(id=${e.cliente.id})}">Abrir</a></li>
+                <li th:if="${#lists.isEmpty(evaluaciones)}" class="muted">Aún no registras evaluaciones.</li></ul></section>
+    </div>
+    </th:block>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

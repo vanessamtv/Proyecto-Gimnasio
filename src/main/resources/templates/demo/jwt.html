@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Demostración JWT')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">DEMOSTRACIÓN TÉCNICA / SPRING SECURITY + JWT</p>
+            <h1>Así protege el token a la API.</h1>
+            <p class="muted">Esta pantalla es solo para la demostración académica; el trabajo diario se hace en los dashboards.
+                Tu rol actual es <strong th:text="${rolActual}">ROL</strong>.</p>
+        </div>
+    </header>
+
+    <section th:replace="~{fragments :: panelJwt}"></section>
+
+    <section class="card section-gap" data-jwt-pruebas>
+        <div class="toolbar"><div><p class="eyebrow">PRUEBAS DE LA API</p><h2>Peticiones autorizadas y no autorizadas</h2>
+            <span class="muted">Cada botón hace un <code>fetch</code> real. Resultado esperado entre paréntesis.</span></div></div>
+        <div class="card-body-pad">
+            <div class="actions" style="flex-wrap:wrap">
+                <button type="button" class="btn primary" data-prueba="valido" data-url="/api/clases">1. Token válido → GET /api/clases (200)</button>
+                <button type="button" class="btn secondary" data-prueba="sin" data-url="/api/clases">2. Sin token → GET /api/clases (401)</button>
+                <button type="button" class="btn secondary" data-prueba="alterado" data-url="/api/clases">3. Token alterado → GET /api/clases (401)</button>
+                <button type="button" class="btn secondary" data-prueba="valido" data-url="/api/dashboard"
+                        th:text="${esAdmin} ? '4. Endpoint de ADMIN → GET /api/dashboard (200)' : '4. Endpoint de ADMIN con tu rol → GET /api/dashboard (403)'">4</button>
+            </div>
+            <pre class="small-text" style="margin-top:16px;max-height:320px;overflow:auto;background:#f6f7fa;border-radius:9px;padding:14px;white-space:pre-wrap"
+                 data-jwt-respuesta aria-live="polite">Pulsa un botón para enviar la petición.</pre>
+        </div>
+    </section>
+
+    <section class="card section-gap card-body-pad">
+        <h2>Cómo funciona</h2>
+        <ol class="muted" style="margin:12px 0 0 18px;line-height:1.8">
+            <li>Al iniciar sesión, <code>/js/jwt.js</code> pide el token a <code>POST /api/auth/login</code> y lo guarda en <code>localStorage</code>.</li>
+            <li>Cada petición a <code>/api/**</code> lleva <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+            <li>Spring Security (cadena sin sesión) valida firma, expiración y el claim <code>rol</code>: 401 si el token falta o no es válido, 403 si el rol no tiene permiso.</li>
+            <li>Al cerrar sesión, la sesión se invalida y el token se borra del navegador.</li>
+        </ol>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

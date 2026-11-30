@@ -12,7 +12,7 @@
     <artifactId>gimnasio</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Imperium Cross</name>
-    <description>Sistema de gestion (clientes, membresias, asistencias) del box Imperium Cross - Marcos de Desarrollo Web, UTP</description>
+    <description>Sistema de gestion (clientes, membresias, asistencias, tienda) del box Imperium Cross - Marcos de Desarrollo Web, UTP</description>
     <url/>
     <licenses>
         <license/>
@@ -46,11 +46,35 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+        <!-- Base de datos: PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- RF-12.8: reportes en PDF (OpenPDF, paquete com.lowagie.text) -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>2.0.3</version>
+        </dependency>
+
+        <!-- Seguridad: autenticación y autorización por roles -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- JWT: resource server (valida el token) + jose (firma y decodifica con Nimbus) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
@@ -64,6 +88,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

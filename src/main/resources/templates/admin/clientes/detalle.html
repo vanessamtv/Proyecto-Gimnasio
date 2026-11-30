@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ficha del cliente')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/clientes}">← Volver a clientes</a>
+    <header class="profile card">
+        <div class="profile-main">
+            <span class="avatar large" th:text="${cliente.iniciales}">AB</span>
+            <div>
+                <p class="eyebrow">FICHA DEL CLIENTE</p>
+                <h1 th:text="${cliente.nombreCompleto}">Nombre</h1>
+                <div class="profile-meta">
+                    <span th:text="'DNI ' + ${cliente.dni}"></span>
+                    <span th:text="${cliente.correo ?: 'Sin cuenta'}"></span>
+                    <span th:text="${cliente.telefono ?: 'Sin teléfono'}"></span>
+                    <span th:text="${cliente.edad} + ' años'"></span>
+                    <span th:replace="~{fragmentos/ui :: estado(${cliente.activo ? 'ACTIVO' : 'INACTIVO'})}"></span>
+                </div>
+            </div>
+        </div>
+        <div class="actions">
+            <a class="btn primary" th:href="@{/admin/membresias/nueva(clienteId=${cliente.id})}">+ Membresía</a>
+            <a class="btn secondary" th:href="@{/admin/clientes/{id}/progreso(id=${cliente.id})}">Progreso físico</a>
+            <a class="btn secondary" th:href="@{/admin/clientes/{id}/editar(id=${cliente.id})}">Editar</a>
+            <button type="button" class="btn" th:classappend="${cliente.activo} ? 'danger' : 'primary'"
+                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                    th:attr="data-action=@{/admin/clientes/{id}/estado(id=${cliente.id},activo=${!cliente.activo})},data-texto=${cliente.activo} ? '¿Desactivar a ' + ${cliente.nombreCompleto} + '? Su historial se conserva y su cuenta queda bloqueada.' : '¿Reactivar a ' + ${cliente.nombreCompleto} + '?'"
+                    th:text="${cliente.activo} ? 'Desactivar' : 'Reactivar'">Estado</button>
+        </div>
+    </header>
+
+    <div class="alert section-gap" th:classappend="${vigente != null} ? 'success' : 'warning'">
+        <span th:if="${vigente != null}" th:text="'Membresía ' + ${vigente.plan.nombre} + ' vigente hasta el ' + ${#temporals.format(vigente.fechaVencimiento,'dd/MM/yyyy')} + ' (' + ${vigente.diasRestantes} + ' días).'"></span>
+        <span th:if="${vigente == null}">Sin membresía vigente: no puede ingresar al box ni reservar clases.</span>
+    </div>
+
+    <div class="grid-2 section-gap">
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">RF-02.7 / RN-10</p><h2>Entrenadores asignados</h2></div></div>
+            <div class="card-body-pad">
+                <form th:action="@{/admin/clientes/{id}/entrenadores(id=${cliente.id})}" method="post" class="inline-form" th:if="${cliente.activo}">
+                    <select name="entrenadorId" required aria-label="Entrenador">
+                        <option value="">Entrenador…</option>
+                        <option th:each="e : ${entrenadores}" th:value="${e.id}" th:text="${e.nombreCompleto}"></option>
+                    </select>
+                    <label class="small-text" style="display:flex;gap:6px;align-items:center">
+                        <input type="checkbox" name="principal" value="true" style="width:auto;min-height:0"> Principal</label>
+                    <button class="btn small primary">Asignar</button>
+                </form>
+            </div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Entrenador</th><th>Desde</th><th>Hasta</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${asignaciones}">
+                    <td><strong th:text="${a.entrenador.nombreCompleto}"></strong>
+                        <span th:if="${a.esPrincipal}" class="badge success">Principal</span></td>
+                    <td class="mono" th:text="${#temporals.format(a.fechaInicio,'dd/MM/yyyy')}"></td>
+                    <td class="mono" th:text="${a.fechaFin != null} ? ${#temporals.format(a.fechaFin,'dd/MM/yyyy')} : 'Vigente'"></td>
+                    <td class="right"><form th:if="${a.vigente}" th:action="@{/admin/clientes/{c}/entrenadores/{a}/finalizar(c=${cliente.id},a=${a.id})}" method="post" class="inline-form">
+                        <button class="btn small secondary">Finalizar</button></form></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(asignaciones)}"><td colspan="4" class="empty"><strong>Sin entrenador asignado.</strong></td></tr>
+                </tbody></table></div>
+        </section>
+
+        <section class="card" th:if="${nutricionHabilitada}">
+            <div class="toolbar"><div><p class="eyebrow">RF-11.2</p><h2>Nutricionista</h2></div></div>
+            <div class="card-body-pad">
+                <form th:action="@{/admin/clientes/{id}/nutricionistas(id=${cliente.id})}" method="post" class="inline-form" th:if="${cliente.activo}">
+                    <select name="nutricionistaId" required aria-label="Nutricionista">
+                        <option value="">Nutricionista…</option>
+                        <option th:each="n : ${nutricionistas}" th:value="${n.id}" th:text="${n.nombreCompleto}"></option>
+                    </select>
+                    <button class="btn small primary">Asignar</button>
+                </form>
+                <p class="muted small-text" style="margin-top:10px">Por privacidad (RN-15), el administrador gestiona la asignación pero no ve las evaluaciones ni los planes alimenticios.</p>
+            </div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Nutricionista</th><th>Desde</th><th>Hasta</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${asignacionesNutricion}">
+                    <td th:text="${a.nutricionista.nombreCompleto}"></td>
+                    <td class="mono" th:text="${#temporals.format(a.fechaInicio,'dd/MM/yyyy')}"></td>
+                    <td class="mono" th:text="${a.fechaFin != null} ? ${#temporals.format(a.fechaFin,'dd/MM/yyyy')} : 'Vigente'"></td>
+                    <td class="right"><form th:if="${a.vigente}" th:action="@{/admin/clientes/{c}/nutricionistas/{a}/finalizar(c=${cliente.id},a=${a.id})}" method="post" class="inline-form">
+                        <button class="btn small secondary">Finalizar</button></form></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(asignacionesNutricion)}"><td colspan="4" class="empty"><strong>Sin nutricionista.</strong></td></tr>
+                </tbody></table></div>
+        </section>
+    </div>
+
+    <!-- Historial en acordeon de Bootstrap (RF-02.5 y RF-02.6) -->
+    <div class="accordion section-gap" id="historialCliente">
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#hMembresias">
+                Membresías (<span th:text="${#lists.size(membresias)}">0</span>)</button></h2>
+            <div id="hMembresias" class="accordion-collapse collapse show" data-bs-parent="#historialCliente">
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Plan</th><th>Periodo</th><th>Precio</th><th>Pagado</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${membresias}">
+                        <td th:text="${m.plan.nombre}"></td>
+                        <td class="mono" th:text="${#temporals.format(m.fechaInicio,'dd/MM/yy')} + ' – ' + ${#temporals.format(m.fechaVencimiento,'dd/MM/yy')}"></td>
+                        <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(m.precio,1,2)}"></td>
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(m.montoPagado,1,2)}"></td>
+                        <td><span th:replace="~{fragmentos/ui :: estado(${m.estado})}"></span></td>
+                        <td class="right"><a class="btn small secondary" th:href="@{/admin/membresias/{id}(id=${m.id})}">Ver / pagar</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(membresias)}"><td colspan="6" class="empty"><strong>Sin membresías.</strong></td></tr>
+                    </tbody></table></div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#hPagos">
+                Pagos (<span th:text="${#lists.size(pagos)}">0</span>)</button></h2>
+            <div id="hPagos" class="accordion-collapse collapse" data-bs-parent="#historialCliente">
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th>Monto</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pagos}">
+                        <td class="mono" th:text="${#temporals.format(p.fechaPago,'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${p.concepto}"></td>
+                        <td th:text="${p.metodoPago}"></td>
+                        <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,2)}"></td>
+                        <td><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pagos)}"><td colspan="5" class="empty"><strong>Sin pagos.</strong></td></tr>
+                    </tbody></table></div>
+            </div>
+        </div>
+        <div class="accordion-item">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#hAsistencias">
+                Últimas asistencias</button></h2>
+            <div id="hAsistencias" class="accordion-collapse collapse" data-bs-parent="#historialCliente">
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Permanencia</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${asistencias}">
+                        <td class="mono" th:text="${#temporals.format(a.fecha,'dd/MM/yyyy')}"></td>
+                        <td class="mono" th:text="${#temporals.format(a.horaEntrada,'HH:mm')}"></td>
+                        <td class="mono" th:text="${a.horaSalida != null} ? ${#temporals.format(a.horaSalida,'HH:mm')} : 'En curso'"></td>
+                        <td th:text="${a.horaSalida != null} ? ${a.minutosEntrenados} + ' min' : '-'"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(asistencias)}"><td colspan="4" class="empty"><strong>Sin asistencias.</strong></td></tr>
+                    </tbody></table></div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragmentos/modal-confirmar :: modal}"></div>
+</body>
+</html>

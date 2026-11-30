@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi nutrición')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">NUTRICIÓN / RF-11.6</p><h1>Mi nutrición.</h1>
+        <p class="muted">Tus evaluaciones, planes y recomendaciones. Solo tú y tu nutricionista ven esta información (RN-15).</p></div></header>
+    <div class="accordion" id="planes">
+        <div class="accordion-item" th:each="p, it : ${planes}">
+            <h2 class="accordion-header"><button class="accordion-button" th:classappend="${!it.first} ? 'collapsed'" type="button"
+                    data-bs-toggle="collapse" th:attr="data-bs-target='#plan' + ${p.id}">
+                <span th:text="${p.nombre}"></span>&nbsp;<span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></button></h2>
+            <div th:id="'plan' + ${p.id}" class="accordion-collapse collapse" th:classappend="${it.first} ? 'show'" data-bs-parent="#planes">
+                <div class="accordion-body">
+                    <p th:text="${p.objetivo}"></p>
+                    <p class="muted small-text" th:text="'Desde ' + ${#temporals.format(p.fechaInicio,'dd/MM/yyyy')} + ' · ' + ${p.nutricionista.nombreCompleto}"></p>
+                    <ul class="wod-lista"><li th:each="d : ${p.detalles}">
+                        <span><strong th:text="${d.tipoComida.etiqueta}"></strong> <span class="muted" th:text="${d.horario != null} ? ${#temporals.format(d.horario,'HH:mm')} : ''"></span><br>
+                            <span th:text="${d.descripcion}"></span></span>
+                        <small class="muted" th:text="${d.observaciones}"></small></li></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card empty" th:if="${#lists.isEmpty(planes)}"><strong>Aún no tienes un plan alimenticio.</strong></div>
+    <section class="card section-gap"><div class="toolbar"><div><h2>Mis evaluaciones</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Peso</th><th>Estatura</th><th>IMC</th><th>% grasa</th><th>Cintura</th><th>Cadera</th><th>Observaciones</th></tr></thead>
+            <tbody><tr th:each="e : ${evaluaciones}">
+                <td class="mono" th:text="${#temporals.format(e.fechaEvaluacion,'dd/MM/yyyy')}"></td>
+                <td th:text="${e.peso} + ' kg'"></td><td th:text="${e.estatura} + ' m'"></td><td th:text="${e.imc}"></td>
+                <td th:text="${e.porcentajeGrasa != null} ? ${e.porcentajeGrasa} + ' %' : '-'"></td>
+                <td th:text="${e.cinturaCm ?: '-'}"></td><td th:text="${e.caderaCm ?: '-'}"></td><td class="wrap" th:text="${e.observaciones}"></td></tr>
+            <tr th:if="${#lists.isEmpty(evaluaciones)}"><td colspan="8" class="empty"><strong>Sin evaluaciones.</strong></td></tr>
+            </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

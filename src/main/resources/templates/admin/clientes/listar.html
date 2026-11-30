@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Clientes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">PERSONAS / CLIENTES</p>
+            <h1>Clientes del box.</h1>
+            <p class="muted">Busca por DNI, nombre o correo (RF-02.4).</p>
+        </div>
+        <div class="actions"><a th:href="@{/admin/clientes/nuevo}" class="btn primary">+ Nuevo cliente</a></div>
+    </header>
+    <section class="card">
+        <div class="toolbar">
+            <form th:action="@{/admin/clientes}" method="get" class="search" role="search">
+                <input type="search" name="q" th:value="${q}" placeholder="DNI, nombre o correo" aria-label="Buscar cliente">
+                <label class="muted small-text" style="display:flex;gap:6px;align-items:center;white-space:nowrap">
+                    <input type="checkbox" name="todos" value="true" th:checked="${todos}" style="width:auto;min-height:0"> Incluir inactivos
+                </label>
+                <button type="submit" class="btn small primary">Buscar</button>
+                <a th:if="${q != null and !#strings.isEmpty(q)}" th:href="@{/admin/clientes}" class="btn small secondary">Limpiar</a>
+            </form>
+            <span class="muted" th:text="${pagina.totalElements} + ' clientes'"></span>
+        </div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Cliente</th><th>DNI</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${pagina.content}">
+                <td><a class="person" th:href="@{/admin/clientes/{id}(id=${c.id})}">
+                    <span class="avatar" th:text="${c.iniciales}">AB</span>
+                    <span class="name-link" th:text="${c.nombreCompleto}"></span></a></td>
+                <td class="mono" th:text="${c.dni}"></td>
+                <td th:text="${c.correo ?: '-'}"></td>
+                <td th:text="${c.telefono ?: '-'}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${c.activo ? 'ACTIVO' : 'INACTIVO'})}"></span></td>
+                <td><div class="actions end nowrap">
+                    <a class="btn small secondary" th:href="@{/admin/clientes/{id}(id=${c.id})}">Ver ficha</a>
+                    <a class="btn small secondary" th:href="@{/admin/clientes/{id}/editar(id=${c.id})}">Editar</a>
+                </div></td>
+            </tr>
+            <tr th:if="${pagina.content.isEmpty()}"><td colspan="6" class="empty"><strong>No hay clientes.</strong><span>Prueba otra búsqueda o registra uno nuevo.</span></td></tr>
+            </tbody></table></div>
+        <nav th:replace="~{fragmentos/ui :: paginacion(${pagina}, '/admin/clientes')}"></nav>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

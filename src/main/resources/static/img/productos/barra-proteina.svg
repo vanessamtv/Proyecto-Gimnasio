@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Barra de proteína">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15171c"/><stop offset="1" stop-color="#3a1f25"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="400" cy="320" r="250" fill="url(#l)"/>
+<rect x="220" y="285" width="360" height="90" rx="22" fill="#fff" opacity=".92"/><rect x="220" y="285" width="120" height="90" rx="22" fill="#876213"/><text x="460" y="342" font-size="30" font-weight="800" text-anchor="middle" fill="#2a2e36" font-family="Arial">PROTEIN</text>
+<text x="40" y="560" font-size="26" font-weight="700" fill="#ffffff" opacity=".85" font-family="Arial">Barra de proteína</text>
+<text x="760" y="60" font-size="20" font-weight="800" text-anchor="end" fill="#ff8792" font-family="Arial" letter-spacing="3">IMPERIUM CROSS</text>
+</svg>

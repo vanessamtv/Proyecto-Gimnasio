@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('WOD y resultados')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">ENTRENAMIENTO / SUPERVISIÓN</p>
+            <h1>WOD y resultados.</h1>
+            <p class="muted">Los entrenadores crean y publican los WOD; aquí los supervisas junto con los resultados.</p>
+        </div>
+    </header>
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr">
+        <section class="card">
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>WOD</th><th>Tipo</th><th>Entrenador</th><th>Ejercicios</th><th>Resultados</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="w : ${wods}">
+                <td class="mono" th:text="${#temporals.format(w.fecha,'dd/MM/yyyy')}"></td>
+                <td><strong th:text="${w.nombre}"></strong><small class="cell-sub" th:if="${w.clase != null}" th:text="'Clase: ' + ${w.clase.nombre}"></small></td>
+                <td th:text="${#strings.replace(w.tipoEntrenamiento.name(),'_',' ')}"></td>
+                <td th:text="${w.entrenador.nombreCompleto}"></td>
+                <td th:text="${#lists.size(w.detalles)}"></td>
+                <td th:text="${#lists.size(w.resultados)}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${w.estado})}"></span></td>
+                <td class="right"><a class="btn small secondary" th:href="@{/admin/wods/{id}(id=${w.id})}">Ver</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(wods)}"><td colspan="8" class="empty"><strong>No hay WOD.</strong></td></tr>
+            </tbody></table></div>
+        </section>
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">RF-08.2</p><h2>Ejercicios</h2></div></div>
+            <form th:action="@{/admin/ejercicios}" method="post" class="card-body-pad">
+                <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required maxlength="80"></div>
+                <div class="field"><label for="grupoMuscular">Grupo muscular</label><input id="grupoMuscular" name="grupoMuscular" maxlength="50"></div>
+                <button class="btn primary full">Agregar ejercicio</button>
+            </form>
+            <ul class="wod-lista card-body-pad" style="padding-top:0">
+                <li th:each="e : ${ejercicios}"><span th:text="${e.nombre}"></span><small class="muted" th:text="${e.grupoMuscular}"></small></li>
+            </ul>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Configuración')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">ADMINISTRACIÓN / CONFIGURACIÓN</p>
+            <h1>Módulos opcionales.</h1>
+        </div>
+    </header>
+    <section class="card card-body-pad" style="max-width:720px">
+        <h2>Servicio de nutrición</h2>
+        <p class="muted" style="margin:8px 0 18px">
+            Si el box no cuenta con nutricionista, deshabilítalo: el menú de nutrición se oculta para clientes
+            y nutricionistas, y no se pueden registrar evaluaciones ni planes. El historial se conserva.
+        </p>
+        <p>Estado actual:
+            <span th:replace="~{fragmentos/ui :: estado(${nutricionHabilitada} ? 'ACTIVO' : 'INACTIVO')}"></span></p>
+        <form th:action="@{/admin/configuracion/nutricion}" method="post" style="margin-top:18px">
+            <input type="hidden" name="habilitada" th:value="${!nutricionHabilitada}">
+            <button type="submit" class="btn" th:classappend="${nutricionHabilitada} ? 'danger' : 'primary'"
+                    th:text="${nutricionHabilitada} ? 'Deshabilitar nutrición' : 'Habilitar nutrición'">Cambiar</button>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

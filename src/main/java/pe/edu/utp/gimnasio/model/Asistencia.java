@@ -1,67 +1,65 @@
 package pe.edu.utp.gimnasio.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/**
- * Registro de asistencia (check-in / check-out) de un cliente a un local.
- * Se usa para saber cuanto entrena cada cliente y para el control de aforo.
- */
+/** ASISTENCIA: entrada y salida del cliente. La salida queda vacia mientras sigue dentro. */
 @Entity
-@Table(name = "asistencias")
+@Table(name = "asistencia")
 public class Asistencia {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_asistencia")
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "cliente_id", nullable = false)
-    @JsonIgnoreProperties({"membresias", "asistencias"})
+    @JoinColumn(name = "id_cliente", nullable = false)
     private Cliente cliente;
 
-    @NotNull
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_usuario_registro", nullable = false)
+    private Usuario usuarioRegistro;
+
+    @Column(nullable = false)
     private LocalDate fecha = LocalDate.now();
 
-    @NotNull
-    private LocalTime horaEntrada = LocalTime.now();
+    @Column(name = "hora_entrada", nullable = false)
+    private LocalTime horaEntrada = LocalTime.now().withNano(0);
 
-    /** Nulo mientras el cliente sigue entrenando; se completa al hacer check-out. */
+    @Column(name = "hora_salida")
     private LocalTime horaSalida;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Membresia.Gimnasio gimnasio;
+    @Column(length = 200)
+    private String observacion;
 
     public Asistencia() {
     }
-
-    // ---------- Logica de negocio ----------
 
     @Transient
     public boolean estaEnCurso() {
         return horaSalida == null;
     }
 
-    /** Minutos entrenados; 0 si aun no ha marcado salida. */
+    /** Tiempo de permanencia en minutos (RF-06.6). */
     @Transient
     public long getMinutosEntrenados() {
         if (horaSalida == null) return 0;
-        return Duration.between(horaEntrada, horaSalida).toMinutes();
+        return java.time.Duration.between(horaEntrada, horaSalida).toMinutes();
     }
 
-    // ---------- Getters / Setters ----------
+    // ---------- Getters y setters ----------
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
     public Cliente getCliente() { return cliente; }
     public void setCliente(Cliente cliente) { this.cliente = cliente; }
+
+    public Usuario getUsuarioRegistro() { return usuarioRegistro; }
+    public void setUsuarioRegistro(Usuario usuarioRegistro) { this.usuarioRegistro = usuarioRegistro; }
 
     public LocalDate getFecha() { return fecha; }
     public void setFecha(LocalDate fecha) { this.fecha = fecha; }
@@ -72,6 +70,7 @@ public class Asistencia {
     public LocalTime getHoraSalida() { return horaSalida; }
     public void setHoraSalida(LocalTime horaSalida) { this.horaSalida = horaSalida; }
 
-    public Membresia.Gimnasio getGimnasio() { return gimnasio; }
-    public void setGimnasio(Membresia.Gimnasio gimnasio) { this.gimnasio = gimnasio; }
+    public String getObservacion() { return observacion; }
+    public void setObservacion(String observacion) { this.observacion = observacion; }
+
 }

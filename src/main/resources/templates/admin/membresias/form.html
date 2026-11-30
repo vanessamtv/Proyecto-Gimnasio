@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Asignar plan')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/membresias}">← Volver a membresías</a>
+    <div class="form-layout">
+        <aside class="form-aside">
+            <p class="eyebrow">RF-04.4 / RF-04.5</p>
+            <h2>Asignar un plan.</h2>
+            <p>Si el cliente ya tiene una membresía, la nueva empieza al día siguiente de su vencimiento. Queda pendiente hasta registrar el pago.</p>
+        </aside>
+        <form th:action="@{/admin/membresias}" th:object="${membresia}" method="post" class="card form-card" novalidate>
+            <div class="field">
+                <label for="clienteId">Cliente <span>*</span></label>
+                <select id="clienteId" th:field="*{clienteId}" th:classappend="${#fields.hasErrors('clienteId')} ? 'invalid'">
+                    <option value="">Selecciona un cliente</option>
+                    <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombreCompleto} + ' · DNI ' + ${c.dni}"></option>
+                </select>
+                <small class="field-error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}"></small>
+            </div>
+            <div class="field">
+                <label for="planId">Plan <span>*</span></label>
+                <select id="planId" th:field="*{planId}" th:classappend="${#fields.hasErrors('planId')} ? 'invalid'">
+                    <option value="">Selecciona un plan</option>
+                    <option th:each="p : ${planes}" th:value="${p.id}"
+                            th:text="${p.nombre} + ' · ' + ${p.duracionDias} + ' días · S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}"></option>
+                </select>
+                <small class="field-error" th:if="${#fields.hasErrors('planId')}" th:errors="*{planId}"></small>
+            </div>
+            <div class="field">
+                <label for="fechaInicio">Fecha de inicio (opcional)</label>
+                <input id="fechaInicio" type="date" th:field="*{fechaInicio}">
+                <small class="muted">Vacío: hoy o al terminar la membresía actual.</small>
+            </div>
+            <div class="form-actions">
+                <a th:href="@{/admin/membresias}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Crear membresía →</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

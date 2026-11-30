@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis clientes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">ENTRENADOR / RF-03.5</p><h1>Mis clientes asignados.</h1>
+        <p class="muted">Consulta su membresía, asistencias, progreso físico y resultados; registra observaciones en cada evaluación.</p></div></header>
+    <section class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Cliente</th><th>Membresía</th><th>Asignado desde</th><th>Tipo</th><th class="right"></th></tr></thead>
+        <tbody><tr th:each="a : ${asignados}">
+            <td><div class="person"><span class="avatar" th:text="${a.cliente.iniciales}">AB</span><span class="name-link" th:text="${a.cliente.nombreCompleto}"></span></div></td>
+            <td th:with="m=${membresias[a.cliente.id]}">
+                <span th:if="${m != null}" class="badge success" th:text="${m.plan.nombre} + ' · ' + ${m.diasRestantes} + ' d'"></span>
+                <span th:if="${m == null}" class="badge neutral">Sin membresía vigente</span></td>
+            <td class="mono" th:text="${#temporals.format(a.fechaInicio,'dd/MM/yyyy')}"></td>
+            <td><span class="badge" th:classappend="${a.esPrincipal} ? 'success' : 'neutral'" th:text="${a.esPrincipal} ? 'Principal' : 'Apoyo'"></span></td>
+            <td class="right"><a class="btn small secondary" th:href="@{/entrenador/clientes/{id}(id=${a.cliente.id})}">Progreso</a></td></tr>
+        <tr th:if="${#lists.isEmpty(asignados)}"><td colspan="5" class="empty"><strong>Aún no tienes clientes asignados.</strong><span>El administrador los asigna desde la ficha del cliente.</span></td></tr>
+        </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Clase')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/clases}">← Volver a clases</a>
+    <div class="form-layout">
+        <aside class="form-aside">
+            <p class="eyebrow">RF-07.1 a RF-07.3</p>
+            <h2 th:text="${clase.id == null} ? 'Programar clase' : 'Editar clase'">Clase</h2>
+            <p>Define fecha, horario, entrenador y capacidad máxima. Nadie podrá reservar por encima del cupo.</p>
+        </aside>
+        <form th:action="@{/admin/clases}" th:object="${clase}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('nombre','Nombre','text','Ej. CrossFit WOD',true)}"></div>
+                <div class="field"><label for="entrenadorId">Entrenador <span>*</span></label>
+                    <select id="entrenadorId" th:field="*{entrenadorId}" th:classappend="${#fields.hasErrors('entrenadorId')} ? 'invalid'">
+                        <option value="">Selecciona</option>
+                        <option th:each="e : ${entrenadores}" th:value="${e.id}" th:text="${e.nombreCompleto}"></option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('entrenadorId')}" th:errors="*{entrenadorId}"></small></div>
+                <div th:replace="~{fragmentos/campos :: campo('fecha','Fecha','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('capacidadMaxima','Capacidad máxima','number','12',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('horaInicio','Hora de inicio','time','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('horaFin','Hora de fin','time','',true)}"></div>
+            </div>
+            <div class="field"><label for="descripcion">Descripción</label>
+                <textarea id="descripcion" th:field="*{descripcion}" rows="3" maxlength="300"></textarea></div>
+            <div class="form-actions">
+                <a th:href="@{/admin/clases}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar clase →</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

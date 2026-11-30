@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Planes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">MEMBRESÍAS / PLANES</p>
+            <h1>Planes por duración.</h1>
+            <p class="muted">Cambiar un precio no afecta las membresías ya contratadas: cada una guarda su precio.</p>
+        </div>
+    </header>
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr">
+        <section class="card">
+            <div class="table-wrap"><table>
+                <thead><tr><th>Plan</th><th>Duración</th><th>Precio</th><th>Estado</th><th class="right">Acciones</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${planes}">
+                    <td><strong th:text="${p.nombre}"></strong><small class="cell-sub" th:text="${p.descripcion}"></small></td>
+                    <td th:text="${p.duracionDias} + ' días'"></td>
+                    <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}"></td>
+                    <td><span th:replace="~{fragmentos/ui :: estado(${p.activo} ? 'ACTIVO' : 'INACTIVO')}"></span></td>
+                    <td><div class="actions end nowrap">
+                        <a class="btn small secondary" th:href="@{/admin/planes/{id}/editar(id=${p.id})}">Editar</a>
+                        <form th:action="@{/admin/planes/{id}/estado(id=${p.id})}" method="post" class="inline-form">
+                            <input type="hidden" name="activo" th:value="${!p.activo}">
+                            <button class="btn small secondary" th:text="${p.activo} ? 'Deshabilitar' : 'Habilitar'">x</button>
+                        </form>
+                    </div></td>
+                </tr>
+                </tbody></table></div>
+        </section>
+        <form th:action="@{/admin/planes}" th:object="${plan}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-heading"><h2 th:text="*{id} == null ? 'Nuevo plan' : 'Editar plan'">Plan</h2></div>
+            <div th:replace="~{fragmentos/campos :: campo('nombre','Nombre','text','Ej. Bimestral',true)}"></div>
+            <div th:replace="~{fragmentos/campos :: campo('duracionDias','Duración (días)','number','30',true)}"></div>
+            <div th:replace="~{fragmentos/campos :: campo('precio','Precio (S/)','number','149.00',true)}"></div>
+            <div class="field"><label for="descripcion">Descripción</label>
+                <textarea id="descripcion" th:field="*{descripcion}" rows="3" maxlength="300"></textarea></div>
+            <div class="form-actions">
+                <a th:if="*{id} != null" th:href="@{/admin/planes}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar plan</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

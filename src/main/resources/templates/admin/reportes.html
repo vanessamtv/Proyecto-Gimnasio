@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reportes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div><p class="eyebrow">ADMINISTRACIÓN / REPORTES (RF-12)</p><h1>Reportes y estadísticas.</h1>
+            <p class="muted" th:text="'Del ' + ${#temporals.format(reporte.desde,'dd/MM/yyyy')} + ' al ' + ${#temporals.format(reporte.hasta,'dd/MM/yyyy')}"></p></div>
+        <div class="actions">
+            <a class="btn primary" th:href="@{/admin/reportes/pdf(desde=${reporte.desde},hasta=${reporte.hasta})}">Descargar PDF</a>
+        </div>
+    </header>
+    <form th:action="@{/admin/reportes}" method="get" class="card card-body-pad filter-bar">
+        <div class="field"><label for="desde">Desde</label><input id="desde" type="date" name="desde" th:value="${reporte.desde}"></div>
+        <div class="field"><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta" th:value="${reporte.hasta}"></div>
+        <button class="btn primary">Filtrar</button>
+    </form>
+
+    <section class="stats section-gap">
+        <div class="stat"><span>Clientes activos</span><strong th:text="${reporte.clientesActivos}">0</strong>
+            <small th:text="${reporte.clientesNuevos} + ' nuevos en el periodo'"></small></div>
+        <div class="stat"><span>Asistencias</span><strong th:text="${reporte.asistencias}">0</strong>
+            <small th:text="${reporte.promedioAsistenciaDiaria} + ' por día'"></small></div>
+        <div class="stat"><span>Ingresos membresías</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(reporte.ingresosMembresias,1,'COMMA',2,'POINT')}">0</strong><small>Pagos confirmados</small></div>
+        <div class="stat stat-dark"><span>Ingresos totales</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(reporte.ingresosTotales,1,'COMMA',2,'POINT')}">0</strong>
+            <small th:text="'Tienda: S/ ' + ${#numbers.formatDecimal(reporte.ingresosTienda,1,2)}"></small></div>
+    </section>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">RF-12.2</p><h2>Asistencias por día</h2></div></div>
+            <div class="chart-box"><canvas id="graficoAsistencias"></canvas></div></section>
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">RF-12.3</p><h2>Ingresos por método</h2></div></div>
+            <div class="chart-box"><canvas id="graficoMetodos"></canvas></div></section>
+    </div>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">RF-12.5</p><h2>Productos vendidos</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Producto</th><th>Unidades</th><th>Monto</th></tr></thead>
+                <tbody>
+                <tr th:each="f : ${reporte.productosVendidos}"><td th:text="${f.etiqueta}"></td><td th:text="${f.cantidad}"></td>
+                    <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(f.monto,1,2)}"></td></tr>
+                <tr th:if="${#lists.isEmpty(reporte.productosVendidos)}"><td colspan="3" class="empty"><strong>Sin ventas.</strong></td></tr>
+                </tbody></table></div></section>
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">RF-12.4</p><h2>Membresías</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Cliente</th><th>Plan</th><th>Vence</th><th>Situación</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${reporte.proximasAVencer}"><td th:text="${m.cliente.nombreCompleto}"></td><td th:text="${m.plan.nombre}"></td>
+                    <td class="mono" th:text="${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}"></td><td><span class="badge warning">Por vencer</span></td></tr>
+                <tr th:each="m : ${reporte.vencidas}"><td th:text="${m.cliente.nombreCompleto}"></td><td th:text="${m.plan.nombre}"></td>
+                    <td class="mono" th:text="${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}"></td><td><span class="badge danger">Vencida</span></td></tr>
+                <tr th:if="${#lists.isEmpty(reporte.proximasAVencer) and #lists.isEmpty(reporte.vencidas)}"><td colspan="4" class="empty"><strong>Sin vencimientos.</strong></td></tr>
+                </tbody></table></div></section>
+    </div>
+
+    <section class="card section-gap"><div class="toolbar"><div><p class="eyebrow">RF-12.6</p><h2>Reservas y participación en clases</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Clase</th><th>Entrenador</th><th>Reservas</th><th>Asistieron</th><th>Ocupación</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${reporte.participacion}">
+                <td class="mono" th:text="${#temporals.format(p.clase.fecha,'dd/MM')} + ' ' + ${#temporals.format(p.clase.horaInicio,'HH:mm')}"></td>
+                <td th:text="${p.clase.nombre}"></td><td th:text="${p.clase.entrenador.nombreCompleto}"></td>
+                <td th:text="${p.reservas} + ' / ' + ${p.clase.capacidadMaxima}"></td><td th:text="${p.asistieron}"></td>
+                <td><span class="badge" th:classappend="${p.ocupacion >= 80} ? 'success' : (${p.ocupacion >= 40} ? 'warning' : 'neutral')" th:text="${p.ocupacion} + ' %'"></span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(reporte.participacion)}"><td colspan="6" class="empty"><strong>Sin clases en el periodo.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    (() => {
+        if (typeof Chart === 'undefined') return;
+        const dias = /*[[${reporte.asistenciasPorDia.![etiqueta]}]]*/ [];
+        const cantidades = /*[[${reporte.asistenciasPorDia.![cantidad]}]]*/ [];
+        const metodos = /*[[${reporte.ingresosPorMetodo.![etiqueta]}]]*/ [];
+        const montos = /*[[${reporte.ingresosPorMetodo.![monto]}]]*/ [];
+        new Chart(document.getElementById('graficoAsistencias'), {
+            type: 'bar',
+            data: { labels: dias, datasets: [{ label: 'Asistencias', data: cantidades, backgroundColor: '#c72c39' }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+        new Chart(document.getElementById('graficoMetodos'), {
+            type: 'doughnut',
+            data: { labels: metodos, datasets: [{ data: montos, backgroundColor: ['#c72c39', '#33528a', '#20734b', '#876213'] }] },
+            options: { maintainAspectRatio: false }
+        });
+    })();
+</script>
+</body>
+</html>

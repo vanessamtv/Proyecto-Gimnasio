@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Polo Imperium Cross">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15171c"/><stop offset="1" stop-color="#3a1f25"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="400" cy="320" r="250" fill="url(#l)"/>
+<path d="M310 190l-90 60 40 70 50-25v205h180V295l50 25 40-70-90-60c-10 30-40 45-90 45s-80-15-90-45z" fill="#fff" opacity=".92"/><text x="400" y="360" font-size="30" font-weight="900" text-anchor="middle" fill="#c72c39" font-family="Arial">IMPERIUM</text>
+<text x="40" y="560" font-size="26" font-weight="700" fill="#ffffff" opacity=".85" font-family="Arial">Polo Imperium Cross</text>
+<text x="760" y="60" font-size="20" font-weight="800" text-anchor="end" fill="#ff8792" font-family="Arial" letter-spacing="3">IMPERIUM CROSS</text>
+</svg>

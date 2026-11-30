@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis asistencias')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">MI BOX / RF-06.8</p><h1>Mis asistencias.</h1>
+        <p class="muted" th:text="${asistenciasMes} + ' asistencias este mes.'"></p></div></header>
+    <section class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Permanencia</th></tr></thead>
+        <tbody><tr th:each="a : ${asistencias}">
+            <td class="mono" th:text="${#temporals.format(a.fecha,'EEE dd/MM/yyyy')}"></td>
+            <td class="mono" th:text="${#temporals.format(a.horaEntrada,'HH:mm')}"></td>
+            <td class="mono" th:text="${a.horaSalida != null} ? ${#temporals.format(a.horaSalida,'HH:mm')} : 'En curso'"></td>
+            <td th:text="${a.horaSalida != null} ? ${a.minutosEntrenados} + ' min' : '-'"></td></tr>
+        <tr th:if="${#lists.isEmpty(asistencias)}"><td colspan="4" class="empty"><strong>Aún no registras asistencias.</strong></td></tr>
+        </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

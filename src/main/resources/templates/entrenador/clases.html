@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis clases')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">ENTRENADOR / RF-03.6</p>
+            <h1>Mi programación.</h1>
+            <p class="muted">Consulta los participantes y registra quién asistió (RF-07.9, RF-07.10).</p>
+        </div>
+    </header>
+    <section class="card">
+        <div class="toolbar"><div><h2>Próximas</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Horario</th><th>Clase</th><th>Entrenador</th><th>Cupos</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${proximas}">
+                <td class="mono" th:text="${#temporals.format(c.fecha,'EEE dd/MM')}"></td>
+                <td class="mono" th:text="${#temporals.format(c.horaInicio,'HH:mm')} + '–' + ${#temporals.format(c.horaFin,'HH:mm')}"></td>
+                <td><strong th:text="${c.nombre}"></strong></td>
+                <td th:text="${c.entrenador.nombreCompleto}"></td>
+                <td th:text="${c.cuposOcupados} + ' / ' + ${c.capacidadMaxima}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${c.estado})}"></span></td>
+                <td class="right"><a class="btn small secondary" th:href="@{/entrenador/clases/{id}(id=${c.id})}">Participantes</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(proximas)}"><td colspan="7" class="empty"><strong>No tienes clases programadas.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+    <section class="card section-gap">
+        <div class="toolbar"><div><h2>Anteriores</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Horario</th><th>Clase</th><th>Entrenador</th><th>Cupos</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${anteriores}">
+                <td class="mono" th:text="${#temporals.format(c.fecha,'EEE dd/MM')}"></td>
+                <td class="mono" th:text="${#temporals.format(c.horaInicio,'HH:mm')} + '–' + ${#temporals.format(c.horaFin,'HH:mm')}"></td>
+                <td><strong th:text="${c.nombre}"></strong></td>
+                <td th:text="${c.entrenador.nombreCompleto}"></td>
+                <td th:text="${c.cuposOcupados} + ' / ' + ${c.capacidadMaxima}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${c.estado})}"></span></td>
+                <td class="right"><a class="btn small secondary" th:href="@{/entrenador/clases/{id}(id=${c.id})}">Participantes</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(anteriores)}"><td colspan="7" class="empty"><strong>Sin clases anteriores.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

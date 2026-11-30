@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Personal')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{${ruta}}" th:text="'← Volver a ' + ${#strings.toLowerCase(tipoPlural)}">← Volver</a>
+    <div class="form-layout">
+        <aside class="form-aside">
+            <p class="eyebrow" th:text="${#strings.toUpperCase(tipo)}">PERSONAL</p>
+            <h2 th:text="${persona.id == null} ? 'Nuevo ' + ${#strings.toLowerCase(tipo)} : 'Editar ' + ${#strings.toLowerCase(tipo)}">Personal</h2>
+            <p>Se crea su perfil y su cuenta con el rol correspondiente. Solo ve las funciones de su rol.</p>
+        </aside>
+        <form th:action="@{${ruta}}" th:object="${persona}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('nombres','Nombres','text','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('apellidos','Apellidos','text','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('dni','DNI','text','8 dígitos',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('telefono','Teléfono','tel','9 dígitos',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('especialidad','Especialidad','text','Ej. Halterofilia',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('correo','Correo (usuario de acceso)','email','',true)}"></div>
+                <th:block th:if="${persona.id == null}"><div th:replace="~{fragmentos/campos :: campo('password','Contraseña inicial','password','Mínimo 8, letras y números',true)}"></div></th:block>
+            </div>
+            <div class="form-actions">
+                <a th:href="@{${ruta}}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar →</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

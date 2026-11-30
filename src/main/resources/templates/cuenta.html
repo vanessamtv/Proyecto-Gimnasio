@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi cuenta')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">MI CUENTA / SEGURIDAD</p>
+            <h1>Cambia tu contraseña.</h1>
+            <p class="muted">Se guarda cifrada con BCrypt: nadie, ni el administrador, puede leerla.</p>
+        </div>
+    </header>
+    <form th:action="@{/cuenta/password}" th:object="${cambio}" method="post" class="card form-card" style="max-width:560px" novalidate>
+        <div th:replace="~{fragmentos/campos :: campo('actual','Contraseña actual','password','',true)}"></div>
+        <div th:replace="~{fragmentos/campos :: campo('nueva','Nueva contraseña','password','Mínimo 8, con letras y números',true)}"></div>
+        <div th:replace="~{fragmentos/campos :: campo('confirmar','Confirmar nueva contraseña','password','',true)}"></div>
+        <div class="form-actions">
+            <a th:href="@{/dashboard}" class="btn secondary">Cancelar</a>
+            <button type="submit" class="btn primary">Actualizar contraseña →</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

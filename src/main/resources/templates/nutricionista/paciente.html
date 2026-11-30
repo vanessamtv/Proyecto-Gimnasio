@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Paciente')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/nutricionista/inicio}">← Mis pacientes</a>
+    <header class="profile card">
+        <div class="profile-main">
+            <span class="avatar large" th:text="${cliente.iniciales}">AB</span>
+            <div><p class="eyebrow">PERFIL DEL PACIENTE</p>
+                <h1 th:text="${cliente.nombreCompleto}">Paciente</h1>
+                <div class="profile-meta">
+                    <span th:text="${cliente.edad} + ' años'"></span>
+                    <span th:text="'DNI ' + ${cliente.dni}"></span>
+                    <span th:text="${cliente.telefono ?: 'Sin teléfono'}"></span>
+                    <span th:if="${asignacion != null}" th:text="'Asignado desde ' + ${#temporals.format(asignacion.fechaInicio,'dd/MM/yyyy')}"></span>
+                </div></div></div>
+    </header>
+
+    <section class="card section-gap">
+        <div class="toolbar"><div><p class="eyebrow">SEGUIMIENTO</p><h2>Evolución del paciente</h2></div></div>
+        <th:block th:replace="~{fragmentos/ui :: graficoProgreso}"></th:block>
+    </section>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">COMPARAR MEDICIONES</p><h2>Historial de evaluaciones</h2>
+            <span class="muted">La variación se calcula contra la evaluación anterior.</span></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Fecha</th><th>Peso</th><th>Δ peso</th><th>% grasa</th><th>IMC</th><th>Cintura</th><th>Cadera</th></tr></thead>
+                <tbody><tr th:each="e, it : ${evaluaciones}" th:with="prev=${it.last} ? null : ${evaluaciones[it.index + 1]}">
+                    <td class="mono" th:text="${#temporals.format(e.fechaEvaluacion,'dd/MM/yyyy')}"></td>
+                    <td th:text="${e.peso} + ' kg'"></td>
+                    <td><span th:if="${prev != null}" class="badge"
+                              th:classappend="${e.peso.compareTo(prev.peso) <= 0} ? 'success' : 'warning'"
+                              th:text="(${e.peso.compareTo(prev.peso) > 0} ? '+' : '') + ${e.peso.subtract(prev.peso)} + ' kg'"></span>
+                        <span th:if="${prev == null}" class="muted">—</span></td>
+                    <td th:text="${e.porcentajeGrasa != null} ? ${e.porcentajeGrasa} + ' %' : '-'"></td>
+                    <td th:text="${e.imc}"></td>
+                    <td th:text="${e.cinturaCm != null} ? ${e.cinturaCm} + ' cm' : '-'"></td>
+                    <td th:text="${e.caderaCm != null} ? ${e.caderaCm} + ' cm' : '-'"></td></tr>
+                <tr th:if="${#lists.isEmpty(evaluaciones)}"><td colspan="7" class="empty"><strong>Sin evaluaciones.</strong></td></tr>
+                </tbody></table></div></section>
+        <form th:action="@{/nutricionista/pacientes/{id}/evaluaciones(id=${cliente.id})}" th:object="${evaluacion}" method="post" class="card form-card" novalidate>
+            <div class="form-heading"><p class="eyebrow">EVALUACIÓN NUTRICIONAL</p><h2>Nueva evaluación</h2></div>
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('fechaEvaluacion','Fecha','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('peso','Peso (kg)','number','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('estatura','Estatura (m)','number','1.70',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('porcentajeGrasa','% grasa (si se mide)','number','',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('cinturaCm','Cintura (cm)','number','',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('caderaCm','Cadera (cm)','number','',false)}"></div>
+            </div>
+            <div class="field"><label for="observaciones">Observaciones</label><textarea id="observaciones" th:field="*{observaciones}" rows="2" maxlength="500"></textarea></div>
+            <button class="btn primary full">Registrar evaluación</button>
+        </form>
+    </div>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">PLANES ALIMENTICIOS</p><h2>Planes del paciente</h2>
+            <span class="muted">Incluye los anteriores (finalizados).</span></div></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="p : ${planes}"><span><strong th:text="${p.nombre}"></strong><br>
+                    <small class="muted" th:text="${p.objetivo}"></small><br>
+                    <small class="muted" th:text="${#temporals.format(p.fechaInicio,'dd/MM/yyyy')} + (${p.fechaFin != null} ? ' – ' + ${#temporals.format(p.fechaFin,'dd/MM/yyyy')} : '') + ' · ' + ${#lists.size(p.detalles)} + ' comidas'"></small></span>
+                    <span><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span>
+                        <a class="btn small secondary" th:href="@{/nutricionista/planes/{id}(id=${p.id})}">Editar</a></span></li>
+                <li th:if="${#lists.isEmpty(planes)}" class="muted">Sin planes.</li></ul></section>
+        <form th:action="@{/nutricionista/pacientes/{id}/planes(id=${cliente.id})}" th:object="${plan}" method="post" class="card form-card" novalidate>
+            <div class="form-heading"><p class="eyebrow">NUEVO PLAN</p><h2>Crear plan alimenticio</h2></div>
+            <div th:replace="~{fragmentos/campos :: campo('nombre','Nombre','text','Ej. Recomposición corporal',true)}"></div>
+            <div th:replace="~{fragmentos/campos :: campo('objetivo','Objetivo','text','Ej. Bajar 3 % de grasa en 8 semanas',false)}"></div>
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('fechaInicio','Inicio','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('fechaFin','Fin','date','',false)}"></div>
+            </div>
+            <button class="btn primary full">Crear plan</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

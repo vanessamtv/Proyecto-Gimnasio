@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Acceso denegado')}"></head>
+<body class="auth-body">
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <p class="eyebrow">ERROR 403</p>
+        <h1>Acceso denegado</h1>
+        <p class="muted auth-sub">Tu rol no tiene permiso para ver esta página.</p>
+        <a th:href="@{/dashboard}" class="btn primary full">Volver a mi panel</a>
+    </section>
+</main>
+</body>
+</html>

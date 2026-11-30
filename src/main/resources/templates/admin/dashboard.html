@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel de administración')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">ADMINISTRACIÓN / PANEL</p>
+            <h1>El box de un vistazo.</h1>
+            <p class="muted">Clientes, membresías, asistencia, clases, pagos y tienda.</p>
+        </div>
+        <div class="actions">
+            <a th:href="@{/admin/asistencias}" class="btn primary">Registrar asistencia</a>
+            <a th:href="@{/admin/membresias/nueva}" class="btn secondary">+ Membresía</a>
+            <a th:href="@{/admin/clientes/nuevo}" class="btn secondary">+ Cliente</a>
+        </div>
+    </header>
+
+    <!-- Personas -->
+    <section class="stats" aria-label="Personas">
+        <a th:href="@{/admin/clientes(todos=true)}" class="stat"><span>Total de clientes</span>
+            <strong th:text="${totalClientes}">0</strong>
+            <small th:text="${clientesActivos} + ' activos · ' + ${clientesInactivos} + ' inactivos'"></small></a>
+        <a th:href="@{/admin/entrenadores}" class="stat"><span>Entrenadores</span>
+            <strong th:text="${totalEntrenadores}">0</strong><small>Activos ↗</small></a>
+        <a th:href="@{/admin/nutricionistas}" class="stat"><span>Nutricionistas</span>
+            <strong th:text="${totalNutricionistas}">0</strong><small>Activos ↗</small></a>
+        <a th:href="@{/admin/asistencias}" class="stat stat-dark"><span><i class="live-dot"></i> Asistencias hoy</span>
+            <strong th:text="${asistenciasHoy}">0</strong><small th:text="${entrenandoAhora} + ' entrenando ahora'"></small></a>
+    </section>
+
+    <!-- Membresias e ingresos -->
+    <section class="stats section-gap" aria-label="Membresías e ingresos">
+        <a th:href="@{/admin/membresias(estado='ACTIVA')}" class="stat"><span>Membresías activas</span>
+            <strong th:text="${membresiasActivas}">0</strong><small th:text="${membresiasPendientes} + ' pendientes de pago'"></small></a>
+        <a th:href="@{/admin/membresias(estado='VENCIDA')}" class="stat"><span>Membresías vencidas</span>
+            <strong th:text="${membresiasVencidas}">0</strong><small>Historial conservado ↗</small></a>
+        <a th:href="@{/admin/reportes}" class="stat"><span>Ingresos del mes</span>
+            <strong th:text="'S/ ' + ${#numbers.formatDecimal(ingresosMes,1,'COMMA',2,'POINT')}">S/ 0.00</strong><small>Pagos confirmados ↗</small></a>
+        <a th:href="@{/admin/pagos(estado='PENDIENTE')}" class="stat"><span>Pagos por verificar</span>
+            <strong th:text="${pagosPendientes}">0</strong><small>Yape / Plin / transferencia ↗</small></a>
+    </section>
+
+    <!-- Clases y tienda -->
+    <section class="stats section-gap" aria-label="Clases y tienda">
+        <a th:href="@{/admin/clases}" class="stat"><span>Clases programadas</span>
+            <strong th:text="${clasesProgramadas}">0</strong><small th:text="${clasesHoy} + ' hoy'"></small></a>
+        <a th:href="@{/admin/clases}" class="stat"><span>Reservas realizadas</span>
+            <strong th:text="${reservasActivas}">0</strong><small>Para las próximas clases</small></a>
+        <a th:href="@{/admin/productos}" class="stat" th:classappend="${!#lists.isEmpty(stockBajo)} ? 'stat-dark'"><span>Productos con bajo stock</span>
+            <strong th:text="${#lists.size(stockBajo)}">0</strong><small>Inventario ↗</small></a>
+        <a th:href="@{/admin/pedidos(estado='PENDIENTE')}" class="stat"><span>Pedidos pendientes</span>
+            <strong th:text="${pedidosPendientes}">0</strong><small>Tienda ↗</small></a>
+    </section>
+
+    <div class="alert warning section-gap" role="status" th:if="${!#lists.isEmpty(proximasAVencer)}">
+        <span><strong th:text="${#lists.size(proximasAVencer)} + ' membresías vencen en los próximos 7 días.'"></strong>
+            Revisa la lista de abajo para contactar a los clientes.</span>
+    </div>
+
+    <!-- Graficos -->
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">INGRESOS POR PERIODO</p><h2>Últimos 6 meses</h2></div></div>
+            <div class="chart-box"><canvas id="graficoIngresos" aria-label="Ingresos por mes"></canvas></div></section>
+        <section class="card"><div class="toolbar"><div><p class="eyebrow">ESTADÍSTICAS DE ASISTENCIA</p><h2>Últimos 14 días</h2></div></div>
+            <div class="chart-box"><canvas id="graficoAsistencias" aria-label="Asistencias por día"></canvas></div></section>
+    </div>
+
+    <div class="grid-2 section-gap">
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">ALERTAS</p><h2>Membresías por vencer (7 días)</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Cliente</th><th>Plan</th><th>Vence</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${proximasAVencer}">
+                    <td><a class="name-link" th:href="@{/admin/clientes/{id}(id=${m.cliente.id})}" th:text="${m.cliente.nombreCompleto}"></a></td>
+                    <td th:text="${m.plan.nombre}"></td>
+                    <td><span class="mono" th:text="${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}"></span>
+                        <span class="badge warning" th:text="${m.diasRestantes == 0} ? 'Hoy' : ${m.diasRestantes} + ' d'"></span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(proximasAVencer)}"><td colspan="3" class="empty"><strong>Ninguna vence esta semana.</strong></td></tr>
+                </tbody></table></div>
+        </section>
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">CLASES</p><h2>Próximas clases</h2></div>
+                <a th:href="@{/admin/clases/nueva}" class="btn small primary">+ Programar</a></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Fecha</th><th>Clase</th><th>Entrenador</th><th>Cupos</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${proximasClases}">
+                    <td class="mono" th:text="${#temporals.format(c.fecha,'dd/MM')} + ' ' + ${#temporals.format(c.horaInicio,'HH:mm')}"></td>
+                    <td><a class="name-link" th:href="@{/admin/clases/{id}(id=${c.id})}" th:text="${c.nombre}"></a></td>
+                    <td th:text="${c.entrenador.nombreCompleto}"></td>
+                    <td th:text="${c.cuposOcupados} + ' / ' + ${c.capacidadMaxima}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(proximasClases)}"><td colspan="4" class="empty"><strong>No hay clases programadas.</strong></td></tr>
+                </tbody></table></div>
+        </section>
+    </div>
+
+    <div class="grid-3 section-gap">
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">PAGOS</p><h2>Últimos pagos</h2></div>
+                <a th:href="@{/admin/pagos}" class="btn small secondary">Ver todos</a></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="p : ${ultimosPagos}"><span><strong th:text="${p.cliente.nombreCompleto}"></strong><br>
+                    <small class="muted" th:text="${p.concepto} + ' · ' + ${p.metodoPago}"></small></span>
+                    <span class="text-right"><strong th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,2)}"></strong><br>
+                        <span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></span></li>
+                <li th:if="${#lists.isEmpty(ultimosPagos)}" class="muted">Sin pagos registrados.</li></ul>
+        </section>
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">CLIENTES</p><h2>Últimos registrados</h2></div>
+                <a th:href="@{/admin/clientes}" class="btn small secondary">Ver todos</a></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="c : ${ultimosClientes}"><span class="person"><span class="avatar" th:text="${c.iniciales}">AB</span>
+                    <span><a class="name-link" th:href="@{/admin/clientes/{id}(id=${c.id})}" th:text="${c.nombreCompleto}"></a><br>
+                    <small class="muted" th:text="'Desde ' + ${#temporals.format(c.fechaRegistro,'dd/MM/yyyy')}"></small></span></span></li>
+                <li th:if="${#lists.isEmpty(ultimosClientes)}" class="muted">Sin clientes.</li></ul>
+        </section>
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">TIENDA</p><h2>Pedidos recientes</h2></div>
+                <a th:href="@{/admin/pedidos}" class="btn small secondary">Ver todos</a></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="p : ${pedidosRecientes}"><span><a class="name-link" th:href="@{/admin/pedidos/{id}(id=${p.id})}" th:text="'#' + ${p.id} + ' · ' + ${p.cliente.nombreCompleto}"></a><br>
+                    <small class="muted" th:text="${#temporals.format(p.fechaPedido,'dd/MM HH:mm')} + ' · S/ ' + ${#numbers.formatDecimal(p.total,1,2)}"></small></span>
+                    <span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></li>
+                <li th:if="${#lists.isEmpty(pedidosRecientes)}" class="muted">Sin pedidos.</li></ul>
+        </section>
+    </div>
+
+    <div class="alert warning section-gap" role="status" th:if="${!#lists.isEmpty(stockBajo)}">
+        <span><strong>Stock bajo:</strong>
+            <th:block th:each="p, it : ${stockBajo}"><th:block th:text="${p.nombre} + ' (' + ${p.stock} + ')'"></th:block><th:block th:unless="${it.last}">, </th:block></th:block>
+        </span>
+        <a th:href="@{/admin/productos}" class="btn small secondary">Gestionar inventario</a>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    (() => {
+        if (typeof Chart === 'undefined') return;
+        const meses = /*[[${ingresosMembresias.![etiqueta]}]]*/ [];
+        const membresias = /*[[${ingresosMembresias.![monto]}]]*/ [];
+        const tienda = /*[[${ingresosTienda.![monto]}]]*/ [];
+        const dias = /*[[${asistenciasDias.![etiqueta]}]]*/ [];
+        const asistencias = /*[[${asistenciasDias.![cantidad]}]]*/ [];
+        new Chart(document.getElementById('graficoIngresos'), {
+            type: 'bar',
+            data: { labels: meses, datasets: [
+                { label: 'Membresías (S/)', data: membresias, backgroundColor: '#c72c39' },
+                { label: 'Tienda (S/)', data: tienda, backgroundColor: '#33528a' }] },
+            options: { maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+        });
+        new Chart(document.getElementById('graficoAsistencias'), {
+            type: 'line',
+            data: { labels: dias, datasets: [{ label: 'Asistencias', data: asistencias, borderColor: '#c72c39',
+                    backgroundColor: '#c72c3922', fill: true, tension: .3 }] },
+            options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+                       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    })();
+</script>
+</body>
+</html>

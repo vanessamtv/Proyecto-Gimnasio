@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Categorías')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div><p class="eyebrow">TIENDA / CATEGORÍAS</p><h1>Categorías.</h1>
+            <p class="muted">Al desactivar una categoría sus productos dejan de mostrarse en el catálogo.</p></div>
+    </header>
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr">
+        <section class="card"><div class="table-wrap"><table>
+            <thead><tr><th>Categoría</th><th>Descripción</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${categorias}">
+                <td><strong th:text="${c.nombre}"></strong></td>
+                <td th:text="${c.descripcion ?: '-'}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${c.activo ? 'ACTIVO' : 'INACTIVO'})}"></span></td>
+                <td><div class="actions end nowrap">
+                    <a class="btn small secondary" th:href="@{/admin/categorias/{id}/editar(id=${c.id})}">Editar</a>
+                    <form th:action="@{/admin/categorias/{id}/estado(id=${c.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="activo" th:value="${!c.activo}">
+                        <button class="btn small secondary" th:text="${c.activo} ? 'Desactivar' : 'Activar'">x</button></form>
+                </div></td>
+            </tr>
+            </tbody></table></div></section>
+        <form th:action="@{/admin/categorias}" th:object="${categoria}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-heading"><h2 th:text="*{id} == null ? 'Nueva categoría' : 'Editar categoría'">Categoría</h2></div>
+            <div th:replace="~{fragmentos/campos :: campo('nombre','Nombre','text','',true)}"></div>
+            <div th:replace="~{fragmentos/campos :: campo('descripcion','Descripción','text','',false)}"></div>
+            <button type="submit" class="btn primary full">Guardar</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

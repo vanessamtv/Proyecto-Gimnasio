@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Clases')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">CLASES Y RESERVAS</p><h1>Reserva tu cupo.</h1>
+        <p class="muted" th:text="'Puedes cancelar hasta ' + ${horasLimite} + ' horas antes del inicio; el cupo se libera para otro socio.'"></p></div></header>
+    <section class="card"><div class="toolbar"><div><p class="eyebrow">RF-07.4</p><h2>Clases disponibles</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Horario</th><th>Clase</th><th>Entrenador</th><th>Cupos</th><th class="right"></th></tr></thead>
+            <tbody><tr th:each="c : ${disponibles}">
+                <td class="mono" th:text="${#temporals.format(c.fecha,'EEE dd/MM')}"></td>
+                <td class="mono" th:text="${#temporals.format(c.horaInicio,'HH:mm')} + '–' + ${#temporals.format(c.horaFin,'HH:mm')}"></td>
+                <td><strong th:text="${c.nombre}"></strong><small class="cell-sub" th:text="${c.descripcion}"></small></td>
+                <td th:text="${c.entrenador.nombreCompleto}"></td>
+                <td><span class="badge" th:classappend="${c.cuposDisponibles > 0} ? 'success' : 'neutral'"
+                          th:text="${c.cuposDisponibles > 0} ? ${c.cuposDisponibles} + ' libres' : 'Llena'"></span></td>
+                <td class="right">
+                    <span th:if="${#lists.contains(reservadas, c.id)}" class="badge info">Reservada</span>
+                    <form th:if="${!#lists.contains(reservadas, c.id) and c.cuposDisponibles > 0}" th:action="@{/cliente/clases/{id}/reservar(id=${c.id})}" method="post" class="inline-form">
+                        <button class="btn small primary">Reservar</button></form></td></tr>
+            <tr th:if="${#lists.isEmpty(disponibles)}"><td colspan="6" class="empty"><strong>No hay clases disponibles.</strong></td></tr>
+            </tbody></table></div></section>
+    <section class="card section-gap"><div class="toolbar"><div><h2>Mis reservas</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Clase</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody><tr th:each="r : ${reservas}">
+                <td class="mono" th:text="${#temporals.format(r.clase.fecha,'dd/MM/yyyy')} + ' ' + ${#temporals.format(r.clase.horaInicio,'HH:mm')}"></td>
+                <td th:text="${r.clase.nombre}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${r.estado})}"></span></td>
+                <td class="right"><button th:if="${r.estado.name() == 'RESERVADA' and !r.clase.yaEmpezo()}" type="button" class="btn small danger"
+                        data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                        th:attr="data-action=@{/cliente/reservas/{id}/cancelar(id=${r.id})},data-texto='¿Cancelar tu reserva en ' + ${r.clase.nombre} + '?'">Cancelar</button></td></tr>
+            <tr th:if="${#lists.isEmpty(reservas)}"><td colspan="4" class="empty"><strong>Aún no reservas clases.</strong></td></tr>
+            </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragmentos/modal-confirmar :: modal}"></div>
+</body>
+</html>

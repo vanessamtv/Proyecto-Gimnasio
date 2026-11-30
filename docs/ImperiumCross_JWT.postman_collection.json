@@ -1,0 +1,24 @@
+{
+  "info": { "name": "Imperium Cross - API JWT", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [ { "key": "base", "value": "http://localhost:8089" }, { "key": "token", "value": "" } ],
+  "item": [
+    { "name": "1. Login (admin) - guarda el token",
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
+      "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\"correo\":\"admin@imperiumcross.pe\",\"password\":\"Admin#2026\"}" },
+        "url": "{{base}}/api/auth/login" } },
+    { "name": "1b. Login (entrenador) - guarda el token",
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
+      "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\"correo\":\"entrenador@imperiumcross.pe\",\"password\":\"Coach#2026\"}" },
+        "url": "{{base}}/api/auth/login" } },
+    { "name": "2. GET /api/clases con token (200)",
+      "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{base}}/api/clases" } },
+    { "name": "3. GET /api/clases sin token (401)",
+      "request": { "method": "GET", "header": [], "url": "{{base}}/api/clases" } },
+    { "name": "4. GET /api/clases token invalido (401)",
+      "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}xx" } ], "url": "{{base}}/api/clases" } },
+    { "name": "5. GET /api/dashboard (200 admin / 403 entrenador)",
+      "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": "{{base}}/api/dashboard" } }
+  ]
+}

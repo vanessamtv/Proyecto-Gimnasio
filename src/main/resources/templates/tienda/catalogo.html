@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tienda')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">TIENDA / CATÁLOGO</p>
+            <h1>Todo para tu entrenamiento.</h1>
+            <p class="muted" th:if="${navCliente}">Agrega productos al carrito y recógelos en el box.</p>
+        </div>
+        <div class="actions" th:if="${navCliente}"><a th:href="@{/cliente/carrito}" class="btn primary">Ver mi carrito</a></div>
+    </header>
+    <div class="pill-nav" style="margin-bottom:20px">
+        <a th:href="@{/tienda}" th:classappend="${categoriaActual == null} ? 'activo'">Todas</a>
+        <a th:each="c : ${categorias}" th:href="@{/tienda(categoria=${c.id})}" th:classappend="${categoriaActual == c.id} ? 'activo'" th:text="${c.nombre}"></a>
+    </div>
+    <div class="row g-4">
+        <div class="col-sm-6 col-lg-4 col-xl-3" th:each="p : ${productos}">
+            <article class="card product-card h-100 d-flex flex-column">
+                <a class="product-media" th:href="@{/tienda/{id}(id=${p.id})}">
+                    <img th:replace="~{fragmentos/ui :: imgProducto(${p}, '')}">
+                </a>
+                <div class="product-body">
+                    <p class="eyebrow" th:text="${p.categoria.nombre}">CATEGORÍA</p>
+                    <h3><a class="name-link" th:href="@{/tienda/{id}(id=${p.id})}" th:text="${p.nombre}">Producto</a></h3>
+                    <p class="muted small-text" th:text="${p.descripcion}"></p>
+                    <div class="product-foot">
+                        <strong class="product-price" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}">S/ 0</strong>
+                        <span class="badge" th:classappend="${p.stock > 0} ? 'success' : 'neutral'" th:text="${p.stock > 0} ? ${p.stock} + ' disp.' : 'Agotado'"></span>
+                    </div>
+                    <form th:if="${navCliente and p.stock > 0}" th:action="@{/cliente/carrito/agregar}" method="post" class="inline-form" style="margin-top:10px">
+                        <input type="hidden" name="productoId" th:value="${p.id}">
+                        <input type="number" name="cantidad" value="1" min="1" th:max="${p.stock}" style="width:70px" aria-label="Cantidad">
+                        <button class="btn small primary">Agregar</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(productos)}"><div class="card empty"><strong>No hay productos en esta categoría.</strong></div></div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

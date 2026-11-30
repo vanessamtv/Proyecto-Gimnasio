@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Asistencias')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">CONTROL DIARIO / ASISTENCIAS</p>
+            <h1>Entradas y salidas.</h1>
+            <p class="muted">Solo ingresa quien tiene membresía vigente (RN-07) y no tiene una entrada abierta (RN-06).</p>
+        </div>
+    </header>
+    <div class="grid-2">
+        <form th:action="@{/admin/asistencias/entrada}" method="post" class="card form-card">
+            <div class="form-heading"><p class="eyebrow">RF-06.1</p><h2>Registrar entrada</h2></div>
+            <div class="field"><label for="clienteEntrada">Cliente</label>
+                <select id="clienteEntrada" name="clienteId" required>
+                    <option value="">Selecciona un cliente</option>
+                    <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${clienteSeleccionado == c.id}"
+                            th:text="${c.nombreCompleto} + ' · DNI ' + ${c.dni}"></option>
+                </select></div>
+            <div class="field"><label for="observacion">Observación</label>
+                <input id="observacion" name="observacion" type="text" maxlength="200" placeholder="Opcional"></div>
+            <button type="submit" class="btn primary full">Registrar entrada →</button>
+        </form>
+        <form th:action="@{/admin/asistencias/salida}" method="post" class="card form-card">
+            <div class="form-heading"><p class="eyebrow">RF-06.4</p><h2>Registrar salida</h2>
+                <p class="muted">Solo aparecen quienes están dentro del box.</p></div>
+            <div class="field"><label for="clienteSalida">Cliente</label>
+                <select id="clienteSalida" name="clienteId" required th:disabled="${#lists.isEmpty(enCurso)}">
+                    <option value="" th:text="${#lists.isEmpty(enCurso)} ? 'Nadie está entrenando' : 'Selecciona un cliente'"></option>
+                    <option th:each="a : ${enCurso}" th:value="${a.cliente.id}"
+                            th:text="${a.cliente.nombreCompleto} + ' · entró ' + ${#temporals.format(a.horaEntrada,'HH:mm')}"></option>
+                </select></div>
+            <button type="submit" class="btn secondary full" th:disabled="${#lists.isEmpty(enCurso)}">Registrar salida</button>
+        </form>
+    </div>
+    <section class="card section-gap">
+        <div class="toolbar"><div><p class="eyebrow">HOY</p><h2>Asistencias del día</h2></div>
+            <span class="badge neutral" th:text="${#lists.size(hoy)} + ' registros'"></span></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Cliente</th><th>Entrada</th><th>Salida</th><th>Permanencia</th><th>Registró</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${hoy}">
+                <td><a class="name-link" th:href="@{/admin/clientes/{id}(id=${a.cliente.id})}" th:text="${a.cliente.nombreCompleto}"></a>
+                    <small class="cell-sub" th:if="${a.observacion}" th:text="${a.observacion}"></small></td>
+                <td class="mono" th:text="${#temporals.format(a.horaEntrada,'HH:mm')}"></td>
+                <td><span th:if="${a.horaSalida != null}" class="mono" th:text="${#temporals.format(a.horaSalida,'HH:mm')}"></span>
+                    <span th:unless="${a.horaSalida != null}" class="badge success"><i class="live-dot"></i> En curso</span></td>
+                <td th:text="${a.horaSalida != null} ? ${a.minutosEntrenados} + ' min' : '-'"></td>
+                <td class="small-text muted" th:text="${a.usuarioRegistro.correo}"></td>
+                <td class="right"><form th:if="${a.horaSalida == null}" th:action="@{/admin/asistencias/salida}" method="post" class="inline-form">
+                    <input type="hidden" name="clienteId" th:value="${a.cliente.id}"><button class="btn small secondary">Marcar salida</button></form></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(hoy)}"><td colspan="6" class="empty"><strong>Aún no hay asistencias hoy.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+
+    <section class="card section-gap" id="historial">
+        <div class="toolbar"><div><p class="eyebrow">HISTORIAL</p><h2>Buscar asistencias</h2>
+            <span class="muted">Filtra por cliente, por fecha o por ambos. Sin filtros se muestran las 100 más recientes.</span></div></div>
+        <form th:action="@{/admin/asistencias}" method="get" class="card-body-pad filter-bar">
+            <div class="field"><label for="filtroCliente">Cliente</label>
+                <select id="filtroCliente" name="filtroCliente">
+                    <option value="">Todos</option>
+                    <option th:each="c : ${clientes}" th:value="${c.id}" th:selected="${filtroCliente == c.id}" th:text="${c.nombreCompleto}"></option>
+                </select></div>
+            <div class="field"><label for="filtroFecha">Fecha</label>
+                <input id="filtroFecha" type="date" name="filtroFecha" th:value="${filtroFecha}"></div>
+            <button class="btn primary">Filtrar</button>
+            <a th:href="@{/admin/asistencias}" class="btn secondary">Limpiar</a>
+        </form>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Cliente</th><th>Entrada</th><th>Salida</th><th>Permanencia</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${historial}">
+                <td class="mono" th:text="${#temporals.format(a.fecha,'dd/MM/yyyy')}"></td>
+                <td><a class="name-link" th:href="@{/admin/clientes/{id}(id=${a.cliente.id})}" th:text="${a.cliente.nombreCompleto}"></a></td>
+                <td class="mono" th:text="${#temporals.format(a.horaEntrada,'HH:mm')}"></td>
+                <td class="mono" th:text="${a.horaSalida != null} ? ${#temporals.format(a.horaSalida,'HH:mm')} : 'En curso'"></td>
+                <td th:text="${a.horaSalida != null} ? ${a.minutosEntrenados} + ' min' : '-'"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(historial)}"><td colspan="5" class="empty"><strong>No hay asistencias con esos filtros.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

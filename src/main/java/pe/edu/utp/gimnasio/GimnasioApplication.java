@@ -4,17 +4,12 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/**
- * Clase principal del sistema de Imperium Cross.
- * Levanta el contexto de Spring y expone la web (Thymeleaf) para
- * gestionar clientes, membresias y asistencias.
- */
+/** Imperium Cross: sistema integral de gestion de un box de CrossFit. */
 @SpringBootApplication
-@EnableScheduling // permite que MembresiaService actualice el estado de las membresias automaticamente
+@EnableScheduling // tarea diaria que actualiza el estado de las membresias (RF-04.6)
 public class GimnasioApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(GimnasioApplication.class, args);
     }
-
 }

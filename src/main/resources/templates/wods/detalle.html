@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('WOD')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{${base}}">← Volver</a>
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="${#strings.replace(wod.tipoEntrenamiento.name(),'_',' ')} + ' · ' + ${#temporals.format(wod.fecha,'dd/MM/yyyy')} + (${wod.tiempoObjetivo != null} ? ' · ' + ${wod.tiempoObjetivo} + ' min' : '')">TIPO</p>
+            <h1 th:text="${wod.nombre}">WOD</h1>
+            <p class="muted" th:text="${wod.descripcion}"></p>
+            <p class="muted small-text" th:text="'Entrenador: ' + ${wod.entrenador.nombreCompleto}"></p>
+        </div>
+        <div class="actions">
+            <span th:replace="~{fragmentos/ui :: estado(${wod.estado})}"></span>
+            <th:block th:if="${editable}">
+                <a class="btn secondary" th:href="@{/entrenador/wods/{id}/editar(id=${wod.id})}">Editar</a>
+                <form th:action="@{/entrenador/wods/{id}/publicacion(id=${wod.id})}" method="post" class="inline-form">
+                    <input type="hidden" name="publicar" th:value="${!wod.publicado}">
+                    <button class="btn" th:classappend="${wod.publicado} ? 'secondary' : 'primary'" th:text="${wod.publicado} ? 'Ocultar' : 'Publicar'">x</button>
+                </form>
+            </th:block>
+        </div>
+    </header>
+
+    <div class="grid-2">
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">DETALLE_WOD</p><h2>Ejercicios</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Ejercicio</th><th>Rondas</th><th>Reps</th><th>Peso</th><th th:if="${editable}"></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${wod.detalles}">
+                    <td><strong th:text="${d.ejercicio.nombre}"></strong><small class="cell-sub" th:text="${d.observacion}"></small></td>
+                    <td th:text="${d.rondas ?: '-'}"></td>
+                    <td th:text="${d.repeticiones ?: '-'}"></td>
+                    <td th:text="${d.pesoReferencia != null} ? ${d.pesoReferencia} + ' kg' : '-'"></td>
+                    <td th:if="${editable}" class="right">
+                        <form th:action="@{/entrenador/wods/{w}/detalles/{d}/eliminar(w=${wod.id},d=${d.id})}" method="post" class="inline-form">
+                            <button class="btn small danger">Quitar</button></form></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(wod.detalles)}"><td colspan="5" class="empty"><strong>Sin ejercicios.</strong></td></tr>
+                </tbody></table></div>
+
+            <!-- Entrenador: agregar ejercicio (RF-08.2, RF-08.3) -->
+            <form th:if="${editable}" th:action="@{/entrenador/wods/{id}/detalles(id=${wod.id})}" th:object="${detalle}" method="post" class="card-body-pad">
+                <div class="form-grid">
+                    <div class="field"><label for="ejercicioId">Ejercicio</label>
+                        <select id="ejercicioId" th:field="*{ejercicioId}" required>
+                            <option value="">Selecciona</option>
+                            <option th:each="e : ${ejercicios}" th:value="${e.id}" th:text="${e.nombre}"></option>
+                        </select></div>
+                    <div class="field"><label for="rondas">Rondas</label><input id="rondas" type="number" min="1" th:field="*{rondas}"></div>
+                    <div class="field"><label for="repeticiones">Repeticiones</label><input id="repeticiones" type="number" min="1" th:field="*{repeticiones}"></div>
+                    <div class="field"><label for="pesoReferencia">Peso (kg)</label><input id="pesoReferencia" type="number" step="0.5" min="0" th:field="*{pesoReferencia}"></div>
+                </div>
+                <div class="field"><label for="observacionDet">Observación</label><input id="observacionDet" th:field="*{observacion}" maxlength="200"></div>
+                <button class="btn primary">Agregar ejercicio</button>
+            </form>
+            <form th:if="${editable}" th:action="@{/entrenador/ejercicios}" method="post" class="card-body-pad inline-form" style="padding-top:0">
+                <input type="hidden" name="wodId" th:value="${wod.id}">
+                <input name="nombre" placeholder="¿No está? Nuevo ejercicio" required maxlength="80" aria-label="Nuevo ejercicio">
+                <input name="grupoMuscular" placeholder="Grupo muscular" maxlength="50" aria-label="Grupo muscular">
+                <button class="btn small secondary">Crear</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">RESULTADO_WOD</p><h2>Ranking de resultados</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>#</th><th>Cliente</th><th>Tiempo</th><th>Rondas</th><th>Reps</th><th>Puntos</th></tr></thead>
+                <tbody>
+                <tr th:each="r, it : ${resultados}">
+                    <td th:text="${it.count}"></td>
+                    <td><strong th:text="${r.cliente.nombreCompleto}"></strong><small class="cell-sub" th:text="${r.observacion}"></small></td>
+                    <td class="mono" th:text="${r.tiempoRealizado ?: '-'}"></td>
+                    <td th:text="${r.rondasCompletadas ?: '-'}"></td>
+                    <td th:text="${r.repeticionesCompletadas ?: '-'}"></td>
+                    <td th:text="${r.puntuacion ?: '-'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(resultados)}"><td colspan="6" class="empty"><strong>Sin resultados todavía.</strong></td></tr>
+                </tbody></table></div>
+
+            <!-- Cliente: registrar su resultado (RF-08.6) -->
+            <th:block th:if="${resultado != null}">
+                <form th:if="${puedeRegistrar}" th:action="@{/cliente/wods/{id}/resultado(id=${wod.id})}" th:object="${resultado}" method="post" class="card-body-pad" novalidate>
+                    <h3 style="margin-bottom:12px">Mi resultado</h3>
+                    <div class="form-grid">
+                        <div th:replace="~{fragmentos/campos :: campo('tiempoRealizado','Tiempo (mm:ss)','text','12:45',false)}"></div>
+                        <div th:replace="~{fragmentos/campos :: campo('puntuacion','Puntuación','number','',false)}"></div>
+                        <div th:replace="~{fragmentos/campos :: campo('rondasCompletadas','Rondas','number','',false)}"></div>
+                        <div th:replace="~{fragmentos/campos :: campo('repeticionesCompletadas','Repeticiones','number','',false)}"></div>
+                    </div>
+                    <div th:replace="~{fragmentos/campos :: campo('observacion','Observación','text','Ej. RX con 43 kg',false)}"></div>
+                    <button class="btn primary">Guardar mi resultado</button>
+                </form>
+                <p th:unless="${puedeRegistrar}" class="muted card-body-pad">Podrás registrar tu resultado el día del WOD.</p>
+            </th:block>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Bebida isotónica 500 ml">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15171c"/><stop offset="1" stop-color="#3a1f25"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="400" cy="320" r="250" fill="url(#l)"/>
+<rect x="355" y="150" width="90" height="40" rx="10" fill="#fff" opacity=".95"/><path d="M340 200h120v40c30 20 40 45 40 80v170c0 25-20 40-45 40H345c-25 0-45-15-45-40V320c0-35 10-60 40-80z" fill="#fff" opacity=".9"/><rect x="300" y="330" width="200" height="80" fill="#e07a1f" opacity=".85"/>
+<text x="40" y="560" font-size="26" font-weight="700" fill="#ffffff" opacity=".85" font-family="Arial">Bebida isotónica 500 ml</text>
+<text x="760" y="60" font-size="20" font-weight="800" text-anchor="end" fill="#ff8792" font-family="Arial" letter-spacing="3">IMPERIUM CROSS</text>
+</svg>

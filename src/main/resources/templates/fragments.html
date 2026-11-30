@@ -6,6 +6,8 @@
     <title th:text="'IMPERIUM CROSS | ' + ${titulo}">IMPERIUM CROSS</title>
     <link rel="icon" th:href="@{/img/logo-mark.png}">
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         :root {
             --red: #c72c39;
@@ -856,6 +858,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/ic-extra.css}">
 </head>
 
 <body>
@@ -877,10 +880,101 @@
         </button>
 
         <div class="nav-links" id="nav-links">
-            <a th:href="@{/}" data-nav="/">Inicio</a>
-            <a th:href="@{/clientes}" data-nav="/clientes">Clientes</a>
-            <a th:href="@{/membresias}" data-nav="/membresias">Membresías</a>
-            <a th:href="@{/asistencias}" data-nav="/asistencias">Asistencias</a>
+            <!-- ================= ADMINISTRADOR ================= -->
+            <th:block th:if="${navAdmin}">
+                <a th:href="@{/admin/dashboard}" data-nav="/admin/dashboard">Inicio</a>
+                <div class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-grupo>Personas</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/clientes}" data-nav="/admin/clientes">Clientes</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/entrenadores}" data-nav="/admin/entrenadores">Entrenadores</a></li>
+                        <li th:if="${navNutricion}"><a class="dropdown-item" th:href="@{/admin/nutricionistas}" data-nav="/admin/nutricionistas">Nutricionistas</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/usuarios}" data-nav="/admin/usuarios">Usuarios y roles</a></li>
+                    </ul>
+                </div>
+                <div class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-grupo>Membresías</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/membresias}" data-nav="/admin/membresias">Membresías</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/pagos}" data-nav="/admin/pagos">Pagos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/planes}" data-nav="/admin/planes">Planes</a></li>
+                    </ul>
+                </div>
+                <a th:href="@{/admin/asistencias}" data-nav="/admin/asistencias">Asistencias</a>
+                <div class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-grupo>Entrenamiento</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/clases}" data-nav="/admin/clases">Clases y reservas</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/wods}" data-nav="/admin/wods">WOD y resultados</a></li>
+                    </ul>
+                </div>
+                <div class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-grupo>Tienda</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/pedidos}" data-nav="/admin/pedidos">Pedidos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/productos}" data-nav="/admin/productos">Productos e inventario</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categorias}" data-nav="/admin/categorias">Categorías</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/tienda}" data-nav="/tienda">Ver catálogo</a></li>
+                    </ul>
+                </div>
+                <a th:href="@{/admin/reportes}" data-nav="/admin/reportes">Reportes</a>
+            </th:block>
+
+            <!-- ================= ENTRENADOR ================= -->
+            <th:block th:if="${navEntrenador}">
+                <a th:href="@{/entrenador/inicio}" data-nav="/entrenador/inicio">Inicio</a>
+                <a th:href="@{/entrenador/clientes}" data-nav="/entrenador/clientes">Mis clientes</a>
+                <a th:href="@{/entrenador/clases}" data-nav="/entrenador/clases">Mis clases</a>
+                <a th:href="@{/entrenador/wods}" data-nav="/entrenador/wods">WOD</a>
+                <a th:href="@{/tienda}" data-nav="/tienda">Catálogo</a>
+            </th:block>
+
+            <!-- ================= NUTRICIONISTA ================= -->
+            <th:block th:if="${navNutricionista}">
+                <a th:href="@{/nutricionista/inicio}" data-nav="/nutricionista">Mis pacientes</a>
+            </th:block>
+
+            <!-- ================= CLIENTE ================= -->
+            <th:block th:if="${navCliente}">
+                <a th:href="@{/cliente/inicio}" data-nav="/cliente/inicio">Inicio</a>
+                <a th:href="@{/cliente/clases}" data-nav="/cliente/clases">Clases</a>
+                <a th:href="@{/cliente/wods}" data-nav="/cliente/wods">WOD</a>
+                <div class="dropdown">
+                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" data-grupo>Mi box</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/cliente/membresia}" data-nav="/cliente/membresia">Membresía y pagos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/cliente/asistencias}" data-nav="/cliente/asistencias">Mis asistencias</a></li>
+                        <li><a class="dropdown-item" th:href="@{/cliente/progreso}" data-nav="/cliente/progreso">Mi progreso</a></li>
+                        <li th:if="${navNutricion}"><a class="dropdown-item" th:href="@{/cliente/nutricion}" data-nav="/cliente/nutricion">Mi nutrición</a></li>
+                        <li><a class="dropdown-item" th:href="@{/cliente/pedidos}" data-nav="/cliente/pedidos">Mis pedidos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/cliente/perfil}" data-nav="/cliente/perfil">Mis datos</a></li>
+                    </ul>
+                </div>
+                <!-- La tienda queda a un clic para todos los clientes -->
+                <a th:href="@{/tienda}" data-nav="/tienda">Tienda</a>
+                <a th:href="@{/cliente/carrito}" data-nav="/cliente/carrito">
+                    Carrito <span class="nav-count" th:if="${navCarrito != null and navCarrito > 0}" th:text="${navCarrito}">0</span>
+                </a>
+            </th:block>
+
+            <!-- ================= USUARIO ================= -->
+            <div class="dropdown nav-user" th:if="${navNombre != null}">
+                <a href="#" class="dropdown-toggle nav-user-name" data-bs-toggle="dropdown" aria-expanded="false"
+                   th:text="${navNombre}">Usuario</a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/cuenta}">Cambiar contraseña</a></li>
+                    <li th:if="${navAdmin}"><a class="dropdown-item" th:href="@{/admin/configuracion}">Configuración</a></li>
+                    <li th:if="${navDemoJwt}"><a class="dropdown-item" th:href="@{/demo/jwt}">Demostración JWT</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="dropdown-item text-danger">Cerrar sesión</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
     </div>
 </nav>
@@ -897,15 +991,58 @@
     </div>
 </div>
 
+<!--
+    Panel tecnico "JWT con Thymeleaf" (S15). Se usa solo en /demo/jwt, no en los dashboards diarios.
+    Muestra las 3 partes del token guardado en localStorage (la firma recortada) y prueba la API:
+    token valido, sin token, token alterado y un endpoint exclusivo del administrador.
+-->
+<section th:fragment="panelJwt" class="card section-gap" data-jwt-panel>
+    <div class="toolbar">
+        <div>
+            <p class="eyebrow">SEGURIDAD / JSON WEB TOKEN</p>
+            <h2>Tu token de acceso a la API</h2>
+            <span class="muted">Se generó al iniciar sesión y se guarda en el navegador (localStorage).</span>
+        </div>
+        <span class="badge neutral" data-jwt-estado>Sin token</span>
+    </div>
+    <div class="form-card">
+        <p class="muted small-text" style="margin-bottom:14px">Expira: <strong data-jwt-expira>—</strong></p>
+        <div class="accordion" id="acordeonJwt">
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#jwtHeader">
+                    1. Header: tipo de token y algoritmo de firma</button></h3>
+                <div id="jwtHeader" class="accordion-collapse collapse" data-bs-parent="#acordeonJwt">
+                    <div class="accordion-body"><pre class="mb-0" data-jwt-header>—</pre></div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#jwtPayload">
+                    2. Payload: claims (iss, sub, iat, exp y rol)</button></h3>
+                <div id="jwtPayload" class="accordion-collapse collapse show" data-bs-parent="#acordeonJwt">
+                    <div class="accordion-body"><pre class="mb-0" data-jwt-payload>—</pre></div></div>
+            </div>
+            <div class="accordion-item">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#jwtFirma">
+                    3. Firma: HMAC-SHA256 con la clave secreta del servidor</button></h3>
+                <div id="jwtFirma" class="accordion-collapse collapse" data-bs-parent="#acordeonJwt">
+                    <div class="accordion-body"><pre class="mb-0" data-jwt-firma>—</pre>
+                        <small class="muted">Se muestra recortada. La clave secreta nunca sale del servidor.</small></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <footer th:fragment="footer" class="footer">
     <div class="container footer-inner">
         <div>
             <strong>IMPERIUM CROSS</strong>
             <span>La constancia construye resultados.</span>
         </div>
-        <span>Sistema de gestión · Clientes / Membresías / Asistencias</span>
+        <span>Sistema integral de gestión · Spring Boot · Spring Security · JWT · MySQL</span>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- JWT con Thymeleaf: guarda el token en localStorage y lo envía en Authorization (S15) -->
+    <script th:src="@{/js/jwt.js}"></script>
     <script>
         (() => {
             const menu = document.querySelector('.menu-toggle');
@@ -948,50 +1085,17 @@
                 });
             });
 
-            const form = document.getElementById('membership-form');
-            if (!form) return;
+            // Si el navegador muestra la pagina desde su cache (boton Atras), se recarga desde el servidor:
+            // tras cerrar sesion, Spring Security redirige al login en lugar de mostrar datos protegidos.
+            window.addEventListener('pageshow', evento => { if (evento.persisted) location.reload(); });
 
-            const output = document.getElementById('plan-price');
-            let request = 0;
-
-            async function updatePrice() {
-                const ticket = ++request;
-                output.textContent = 'Consultando…';
-
-                const url = new URL(form.dataset.priceUrl, location.href);
-
-                url.search = new URLSearchParams({
-                    plan: form.elements.plan.value,
-                    gimnasio: form.elements.gimnasio.value
-                });
-
-                try {
-                    const response = await fetch(url, {
-                        headers: { Accept: 'text/plain' }
-                    });
-
-                    if (!response.ok) throw new Error('Precio no disponible');
-
-                    const raw = (await response.text()).trim();
-                    const price = Number(raw);
-
-                    if (!raw || !Number.isFinite(price)) {
-                        throw new Error('Precio inválido');
-                    }
-
-                    if (ticket === request) {
-                        output.textContent = 'S/ ' + price.toFixed(2);
-                    }
-                } catch (error) {
-                    if (ticket === request) {
-                        output.textContent = 'Se calcula al guardar';
-                    }
+            // Un menu desplegable se marca activo si una de sus opciones es la pagina actual
+            document.querySelectorAll('.dropdown').forEach(grupo => {
+                if (grupo.querySelector('.dropdown-menu [aria-current="page"]')) {
+                    grupo.querySelector('[data-grupo]')?.setAttribute('aria-current', 'page');
                 }
-            }
+            });
 
-            form.elements.plan.addEventListener('change', updatePrice);
-            form.elements.gimnasio.addEventListener('change', updatePrice);
-            updatePrice();
         })();
     </script>
 </footer>

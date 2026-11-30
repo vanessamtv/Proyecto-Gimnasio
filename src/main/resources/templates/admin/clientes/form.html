@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cliente')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/clientes}">← Volver a clientes</a>
+    <div class="form-layout">
+        <aside class="form-aside">
+            <p class="eyebrow">RF-02.1 / RN-02</p>
+            <h2 th:text="${cliente.id == null} ? 'Nuevo cliente' : 'Editar cliente'">Cliente</h2>
+            <p>Al registrar al cliente se crea también su cuenta con rol CLIENTE para que use la plataforma.</p>
+        </aside>
+        <form th:action="@{/admin/clientes}" th:object="${cliente}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('nombres','Nombres','text','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('apellidos','Apellidos','text','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('dni','DNI','text','8 dígitos',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('fechaNacimiento','Fecha de nacimiento','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('telefono','Teléfono','tel','9 dígitos',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('direccion','Dirección','text','',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('correo','Correo (usuario de acceso)','email','',true)}"></div>
+                <th:block th:if="${cliente.id == null}"><div th:replace="~{fragmentos/campos :: campo('password','Contraseña inicial','password','Mínimo 8, letras y números',true)}"></div></th:block>
+            </div>
+            <div class="form-actions">
+                <a th:href="@{/admin/clientes}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar cliente →</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

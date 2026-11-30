@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Membresías')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">MEMBRESÍAS</p>
+            <h1>Membresías y vencimientos.</h1>
+            <p class="muted">Una membresía nace pendiente de pago y se activa al completar el pago (RN-05).</p>
+        </div>
+        <div class="actions"><a th:href="@{/admin/membresias/nueva}" class="btn primary">+ Asignar plan</a></div>
+    </header>
+
+    <div class="alert warning" th:if="${!#lists.isEmpty(proximas)}">
+        <span th:text="${#lists.size(proximas)} + ' membresías vencen en los próximos 7 días.'"></span>
+    </div>
+
+    <section class="card section-gap">
+        <div class="toolbar">
+            <div class="pill-nav">
+                <a th:href="@{/admin/membresias}" th:classappend="${estado == null} ? 'activo'">Todas</a>
+                <a th:each="e : ${estados}" th:href="@{/admin/membresias(estado=${e})}"
+                   th:classappend="${estado == e} ? 'activo'"
+                   th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(e.name(),'_',' ')))}">Estado</a>
+            </div>
+        </div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Cliente</th><th>Plan</th><th>Inicio</th><th>Vence</th><th>Precio</th><th>Saldo</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${pagina.content}">
+                <td><a class="name-link" th:href="@{/admin/clientes/{id}(id=${m.cliente.id})}" th:text="${m.cliente.nombreCompleto}"></a></td>
+                <td th:text="${m.plan.nombre}"></td>
+                <td class="mono" th:text="${#temporals.format(m.fechaInicio,'dd/MM/yyyy')}"></td>
+                <td class="mono" th:text="${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}"></td>
+                <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(m.precio,1,2)}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(m.saldo,1,2)}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${m.estado})}"></span></td>
+                <td class="right"><a class="btn small secondary" th:href="@{/admin/membresias/{id}(id=${m.id})}">Ver / pagar</a></td>
+            </tr>
+            <tr th:if="${pagina.content.isEmpty()}"><td colspan="8" class="empty"><strong>No hay membresías.</strong></td></tr>
+            </tbody></table></div>
+        <nav th:replace="~{fragmentos/ui :: paginacion(${pagina}, '/admin/membresias')}"></nav>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

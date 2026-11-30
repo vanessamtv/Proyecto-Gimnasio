@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedido')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/pedidos}">← Volver a pedidos</a>
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="'PEDIDO #' + ${pedido.id} + ' · ' + ${#temporals.format(pedido.fechaPedido,'dd/MM/yyyy HH:mm')}">PEDIDO</p>
+            <h1 th:text="${pedido.cliente.nombreCompleto}">Cliente</h1>
+            <p class="muted" th:text="'Entrega: ' + ${pedido.direccionEntrega ?: 'Recojo en el box'}"></p>
+        </div>
+        <div class="actions">
+            <span th:replace="~{fragmentos/ui :: estado(${pedido.estado})}"></span>
+            <form th:if="${pedido.estado.name() == 'PAGADO'}" th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post" class="inline-form">
+                <input type="hidden" name="estado" value="ENTREGADO"><button class="btn primary">Marcar entregado</button></form>
+            <button th:if="${pedido.estado.name() == 'PENDIENTE' or pedido.estado.name() == 'PAGADO'}" type="button" class="btn danger"
+                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                    th:attr="data-action=@{/admin/pedidos/{id}/estado(id=${pedido.id},estado='CANCELADO')},data-texto='¿Cancelar el pedido? El stock se devuelve al inventario.'">Cancelar pedido</button>
+        </div>
+    </header>
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr">
+        <div>
+            <section class="card"><div class="toolbar"><div><p class="eyebrow">DETALLE_PEDIDO</p><h2>Productos</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Producto</th><th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${pedido.detalles}">
+                    <td><div class="person"><img th:replace="~{fragmentos/ui :: imgProducto(${d.producto}, 'product-thumb')}">
+                    <span th:text="${d.producto.nombre}"></span></div></td>
+                    <td th:text="${d.cantidad}"></td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(d.precioUnitario,1,2)}"></td>
+                    <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}"></td>
+                </tr>
+                <tr><td colspan="3" class="right"><strong>Total</strong></td>
+                    <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(pedido.total,1,2)}"></td></tr>
+                </tbody></table></div>
+            </section>
+            <section class="card section-gap"><div class="toolbar"><div><h2>Pagos del pedido</h2>
+                <span class="muted" th:text="'Saldo: S/ ' + ${#numbers.formatDecimal(pedido.saldo,1,2)}"></span></div></div>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Fecha</th><th>Método</th><th>Monto</th><th>Estado</th><th class="right"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pedido.pagos}">
+                        <td class="mono" th:text="${#temporals.format(p.fechaPago,'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${p.metodoPago}"></td>
+                        <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,2)}"></td>
+                        <td><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></td>
+                        <td><div class="actions end nowrap">
+                            <form th:if="${p.estado.name() == 'PENDIENTE'}" th:action="@{/admin/pagos/{id}/confirmar(id=${p.id})}" method="post" class="inline-form">
+                                <input type="hidden" name="volver" th:value="${'/admin/pedidos/' + pedido.id}"><button class="btn small primary">Confirmar</button></form>
+                            <form th:if="${p.estado.name() != 'ANULADO'}" th:action="@{/admin/pagos/{id}/anular(id=${p.id})}" method="post" class="inline-form">
+                                <input type="hidden" name="volver" th:value="${'/admin/pedidos/' + pedido.id}"><button class="btn small danger">Anular</button></form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(pedido.pagos)}"><td colspan="5" class="empty"><strong>Sin pagos.</strong></td></tr>
+                    </tbody></table></div>
+            </section>
+        </div>
+        <th:block th:if="${pedido.estado.name() == 'PENDIENTE' and pedido.saldo.signum() > 0}">
+            <form th:action="@{/admin/pagos}" th:object="${pago}" method="post" class="card form-card" novalidate>
+                <input type="hidden" th:field="*{pedidoId}">
+                <div class="form-heading"><p class="eyebrow">RF-05.7</p><h2>Registrar pago</h2></div>
+                <div class="field"><label for="monto">Monto (S/)</label><input id="monto" type="number" step="0.01" min="0.10" th:field="*{monto}"></div>
+                <div class="field"><label for="metodoPago">Método</label>
+                    <select id="metodoPago" th:field="*{metodoPago}">
+                        <option th:each="mp : ${metodos}" th:value="${mp}" th:text="${#strings.capitalize(#strings.toLowerCase(mp.name()))}"></option>
+                    </select></div>
+                <div class="field"><label for="referenciaOperacion">N° de operación</label>
+                    <input id="referenciaOperacion" type="text" th:field="*{referenciaOperacion}" placeholder="Para Yape, Plin o transferencia"></div>
+                <div class="field"><label for="confirmado">Estado del pago</label>
+                    <select id="confirmado" name="confirmado"><option value="true">Confirmado</option><option value="false">Pendiente de verificación</option></select></div>
+                <button type="submit" class="btn primary full">Registrar pago</button>
+            </form>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragmentos/modal-confirmar :: modal}"></div>
+</body>
+</html>

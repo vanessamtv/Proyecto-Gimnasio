@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('No se pudo completar')}"></head>
+<body class="auth-body">
+<main class="auth-wrap">
+    <section class="card auth-card">
+        <p class="eyebrow">IMPERIUM CROSS</p>
+        <h1>No se pudo completar</h1>
+        <p class="muted auth-sub" th:text="${mensajeError}">Mensaje</p>
+        <a th:href="@{/dashboard}" class="btn primary full">Volver a mi panel</a>
+    </section>
+</main>
+</body>
+</html>

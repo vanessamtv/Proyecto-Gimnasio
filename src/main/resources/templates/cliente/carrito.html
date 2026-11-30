@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi carrito')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">TIENDA / RF-10.6 A RF-10.8</p><h1>Mi carrito.</h1></div>
+        <div class="actions"><a th:href="@{/tienda}" class="btn secondary">Seguir comprando</a></div></header>
+    <th:block th:if="${carrito == null or #lists.isEmpty(carrito.detalles)}">
+        <section class="card empty"><strong>Tu carrito está vacío.</strong><span>Agrega productos desde el catálogo.</span></section>
+    </th:block>
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr" th:if="${carrito != null and !#lists.isEmpty(carrito.detalles)}">
+        <section class="card"><div class="table-wrap"><table>
+            <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th></th></tr></thead>
+            <tbody><tr th:each="d : ${carrito.detalles}">
+                <td><div class="person"><img th:replace="~{fragmentos/ui :: imgProducto(${d.producto}, 'product-thumb')}">
+                    <div><strong th:text="${d.producto.nombre}"></strong><small class="cell-sub" th:text="${d.producto.stock} + ' disponibles'"></small></div></div></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(d.producto.precio,1,2)}"></td>
+                <td><form th:action="@{/cliente/carrito/{id}(id=${d.id})}" method="post" class="inline-form">
+                    <input type="number" name="cantidad" th:value="${d.cantidad}" min="1" th:max="${d.producto.stock}" style="width:70px" aria-label="Cantidad">
+                    <button class="btn small secondary">Actualizar</button></form></td>
+                <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(d.subtotal,1,2)}"></td>
+                <td><form th:action="@{/cliente/carrito/{id}(id=${d.id})}" method="post" class="inline-form">
+                    <input type="hidden" name="cantidad" value="0"><button class="btn small danger">Quitar</button></form></td></tr>
+            </tbody></table></div></section>
+        <form th:action="@{/cliente/carrito/confirmar}" method="post" class="card form-card">
+            <div class="form-heading"><h2>Resumen</h2></div>
+            <p class="big-number" th:text="'S/ ' + ${#numbers.formatDecimal(carrito.total,1,2)}">S/ 0</p>
+            <p class="muted" th:text="${carrito.cantidadItems} + ' productos'"></p>
+            <div class="field" style="margin-top:16px"><label for="direccionEntrega">Dirección de entrega</label>
+                <input id="direccionEntrega" name="direccionEntrega" maxlength="200" placeholder="Vacío = recojo en el box"></div>
+            <button type="submit" class="btn primary full">Confirmar pedido →</button>
+            <p class="muted small-text" style="margin-top:10px">El precio queda fijado al confirmar. Paga en recepción o por Yape/Plin.</p>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

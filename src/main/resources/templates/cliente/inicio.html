@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi panel')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div><p class="eyebrow">MI PANEL</p>
+            <h1 th:text="'Hola, ' + ${cliente.nombres} + '.'">Hola.</h1>
+            <p class="muted">Tu membresía, tus clases, el WOD del día y tu progreso.</p></div>
+        <div class="actions"><a th:href="@{/cliente/clases}" class="btn primary">Reservar clase</a>
+            <a th:href="@{/tienda}" class="btn secondary">Ir a la tienda</a></div>
+    </header>
+
+    <div class="alert warning" th:each="m : ${pendientes}">
+        <span th:text="'Tu membresía ' + ${m.plan.nombre} + ' está pendiente de pago (saldo S/ ' + ${#numbers.formatDecimal(m.saldo,1,2)} + '). Se activa al completar el pago en recepción.'"></span>
+    </div>
+
+    <section class="card card-body-pad" style="margin-bottom:24px">
+        <div class="grid-3">
+            <div><p class="eyebrow">MI MEMBRESÍA</p>
+                <th:block th:if="${membresiaActual != null}">
+                    <h2 th:text="${membresiaActual.plan.nombre}">Plan</h2>
+                    <p style="margin-top:6px"><span th:replace="~{fragmentos/ui :: estado(${membresiaActual.estado})}"></span></p>
+                    <p class="muted small-text" style="margin-top:6px" th:text="'Vence el ' + ${#temporals.format(membresiaActual.fechaVencimiento,'dd/MM/yyyy')}"></p>
+                </th:block>
+                <p th:if="${membresiaActual == null}" class="muted">Aún no tienes membresía. Acércate a recepción.</p></div>
+            <div><p class="eyebrow">PRÓXIMA CLASE</p>
+                <th:block th:if="${!#lists.isEmpty(reservas)}" th:with="r=${reservas[0]}">
+                    <h2 th:text="${r.clase.nombre}">Clase</h2>
+                    <p class="muted small-text" style="margin-top:6px" th:text="${#temporals.format(r.clase.fecha,'EEEE dd/MM')} + ' · ' + ${#temporals.format(r.clase.horaInicio,'HH:mm')}"></p>
+                </th:block>
+                <p th:if="${#lists.isEmpty(reservas)}" class="muted">Sin reservas. <a class="name-link" th:href="@{/cliente/clases}">Reserva una clase</a></p></div>
+            <div><p class="eyebrow">MI ENTRENADOR</p>
+                <th:block th:if="${entrenador != null}">
+                    <div class="person" style="margin-top:6px"><span class="avatar" th:text="${entrenador.iniciales}">AB</span>
+                        <div><h2 style="font-size:18px" th:text="${entrenador.nombreCompleto}">Coach</h2>
+                            <small class="muted" th:text="${entrenador.especialidad}"></small></div></div>
+                </th:block>
+                <p th:if="${entrenador == null}" class="muted">Aún no tienes un entrenador asignado.</p></div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat" th:classappend="${vigente != null} ? 'stat-dark'"><span>Membresía</span>
+            <strong th:text="${vigente != null} ? ${vigente.diasRestantes} : '—'">0</strong>
+            <small th:text="${vigente != null} ? 'días restantes · ' + ${vigente.plan.nombre} : 'Sin membresía vigente'"></small></div>
+        <div class="stat"><span>Asistencias este mes</span><strong th:text="${asistenciasMes}">0</strong><small>Entradas registradas</small></div>
+        <div class="stat"><span>Próximas reservas</span><strong th:text="${#lists.size(reservas)}">0</strong><small>Clases reservadas</small></div>
+        <div class="stat"><span>Último peso</span><strong th:text="${ultimoProgreso != null} ? ${ultimoProgreso.peso} : '—'">—</strong>
+            <small th:text="${ultimoProgreso != null} ? 'kg · IMC ' + ${ultimoProgreso.imc} : 'Sin evaluaciones'"></small></div>
+    </section>
+
+    <div class="grid-2 section-gap">
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">CLASES</p><h2>Mis próximas reservas</h2></div>
+                <a th:href="@{/cliente/clases}" class="btn small secondary">Ver clases</a></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="r : ${reservas}"><span><strong th:text="${r.clase.nombre}"></strong><br>
+                    <small class="muted" th:text="${#temporals.format(r.clase.fecha,'EEEE dd/MM')} + ' · ' + ${#temporals.format(r.clase.horaInicio,'HH:mm')}"></small></span>
+                    <small th:text="${r.clase.entrenador.nombreCompleto}"></small></li>
+                <li th:if="${#lists.isEmpty(reservas)}" class="muted">No tienes reservas.</li>
+            </ul>
+        </section>
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">HOY</p><h2>WOD del día</h2></div>
+                <a th:href="@{/cliente/wods}" class="btn small secondary">Ver WOD</a></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="w : ${wodsHoy}"><span><strong th:text="${w.nombre}"></strong><br>
+                    <small class="muted" th:text="${#strings.replace(w.tipoEntrenamiento.name(),'_',' ')} + ' · ' + ${#lists.size(w.detalles)} + ' ejercicios'"></small></span>
+                    <a class="btn small primary" th:href="@{/cliente/wods/{id}(id=${w.id})}">Registrar resultado</a></li>
+                <li th:if="${#lists.isEmpty(wodsHoy)}" class="muted">Aún no se publica el WOD de hoy.</li>
+            </ul>
+        </section>
+    </div>
+
+    <section class="section-gap" th:if="${!#lists.isEmpty(destacados)}">
+        <div class="toolbar" style="padding:0 0 12px"><div><p class="eyebrow">TIENDA DEL BOX</p><h2>Productos para ti</h2></div>
+            <a th:href="@{/tienda}" class="btn small primary">Ver todo el catálogo</a></div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3" th:each="p : ${destacados}">
+                <article class="card product-card h-100 d-flex flex-column">
+                    <a class="product-media" th:href="@{/tienda/{id}(id=${p.id})}">
+                        <img th:replace="~{fragmentos/ui :: imgProducto(${p}, '')}">
+                    </a>
+                    <div class="product-body">
+                        <p class="eyebrow" th:text="${p.categoria.nombre}">CATEGORÍA</p>
+                        <h3><a class="name-link" th:href="@{/tienda/{id}(id=${p.id})}" th:text="${p.nombre}">Producto</a></h3>
+                        <div class="product-foot">
+                            <strong class="product-price" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}">S/ 0</strong>
+                        </div>
+                        <form th:action="@{/cliente/carrito/agregar}" method="post" style="margin-top:10px">
+                            <input type="hidden" name="productoId" th:value="${p.id}">
+                            <button class="btn small primary full">Agregar al carrito</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="card section-gap" th:if="${!#lists.isEmpty(planesNutricion)}">
+        <div class="toolbar"><div><p class="eyebrow">NUTRICIÓN</p><h2>Mi plan alimenticio activo</h2></div>
+            <a th:href="@{/cliente/nutricion}" class="btn small secondary">Ver detalle</a></div>
+        <ul class="wod-lista card-body-pad">
+            <li th:each="p : ${planesNutricion}"><span><strong th:text="${p.nombre}"></strong><br><small class="muted" th:text="${p.objetivo}"></small></span>
+                <small th:text="${#lists.size(p.detalles)} + ' comidas'"></small></li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

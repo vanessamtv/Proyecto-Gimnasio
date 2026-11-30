@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Membresía')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/clientes/{id}(id=${m.cliente.id})}">← Volver a la ficha del cliente</a>
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="'MEMBRESÍA #' + ${m.id}">MEMBRESÍA</p>
+            <h1 th:text="${m.plan.nombre} + ' · ' + ${m.cliente.nombreCompleto}">Plan</h1>
+            <p class="muted" th:text="${#temporals.format(m.fechaInicio,'dd/MM/yyyy')} + ' al ' + ${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}"></p>
+        </div>
+        <div class="actions">
+            <span th:replace="~{fragmentos/ui :: estado(${m.estado})}"></span>
+            <button th:if="${m.estado.name() == 'ACTIVA' or m.estado.name() == 'PENDIENTE_PAGO'}" type="button" class="btn danger"
+                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                    th:attr="data-action=@{/admin/membresias/{id}/cancelar(id=${m.id})},data-texto='¿Cancelar esta membresía? Los pagos quedan en el historial.'">Cancelar membresía</button>
+        </div>
+    </header>
+    <section class="stats stats-3">
+        <div class="stat"><span>Precio</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(m.precio,1,2)}"></strong><small>Copia del precio al contratar</small></div>
+        <div class="stat"><span>Pagado</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(m.montoPagado,1,2)}"></strong><small>Pagos confirmados</small></div>
+        <div class="stat" th:classappend="${m.saldo.signum() > 0} ? 'stat-dark'"><span>Saldo</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(m.saldo,1,2)}"></strong><small>Por pagar</small></div>
+    </section>
+    <div class="grid-2 section-gap" style="grid-template-columns: 2fr 1fr">
+        <section class="card">
+            <div class="toolbar"><div><h2>Pagos de esta membresía</h2></div></div>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Fecha</th><th>Método</th><th>Operación</th><th>Monto</th><th>Estado</th><th class="right"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${m.pagos}">
+                        <td class="mono" th:text="${#temporals.format(p.fechaPago,'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${p.metodoPago}"></td>
+                        <td class="mono" th:text="${p.referenciaOperacion ?: '-'}"></td>
+                        <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,2)}"></td>
+                        <td><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></td>
+                        <td><div class="actions end nowrap">
+                            <form th:if="${p.estado.name() == 'PENDIENTE'}" th:action="@{/admin/pagos/{id}/confirmar(id=${p.id})}" method="post" class="inline-form">
+                                <input type="hidden" name="volver" th:value="${'/admin/membresias/' + m.id}"><button class="btn small primary">Confirmar</button></form>
+                            <form th:if="${p.estado.name() != 'ANULADO'}" th:action="@{/admin/pagos/{id}/anular(id=${p.id})}" method="post" class="inline-form">
+                                <input type="hidden" name="volver" th:value="${'/admin/membresias/' + m.id}"><button class="btn small danger">Anular</button></form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(m.pagos)}"><td colspan="6" class="empty"><strong>Sin pagos registrados.</strong></td></tr>
+                    </tbody></table></div>
+        </section>
+        <th:block th:if="${m.saldo.signum() > 0 and (m.estado.name() == 'PENDIENTE_PAGO' or m.estado.name() == 'ACTIVA')}">
+            <form th:action="@{/admin/pagos}" th:object="${pago}" method="post" class="card form-card" novalidate>
+                <input type="hidden" th:field="*{membresiaId}">
+                <input type="hidden" th:field="*{pedidoId}">
+                <div class="form-heading"><p class="eyebrow">RF-05.1 / RF-05.2</p><h2>Registrar pago</h2>
+                    <p class="muted">Se permiten abonos parciales (RF-05.4).</p></div>
+                <div class="field"><label for="monto">Monto (S/) <span>*</span></label>
+                    <input id="monto" type="number" step="0.01" min="0.10" th:field="*{monto}"></div>
+                <div class="field"><label for="metodoPago">Método <span>*</span></label>
+                    <select id="metodoPago" th:field="*{metodoPago}">
+                        <option th:each="mp : ${metodos}" th:value="${mp}" th:text="${#strings.capitalize(#strings.toLowerCase(mp.name()))}"></option>
+                    </select></div>
+                <div class="field"><label for="referenciaOperacion">N° de operación</label>
+                    <input id="referenciaOperacion" type="text" th:field="*{referenciaOperacion}" placeholder="Obligatorio para Yape, Plin o transferencia"></div>
+                <div class="field"><label for="confirmado">Estado del pago</label>
+                    <select id="confirmado" name="confirmado">
+                        <option value="true">Confirmado (dinero recibido)</option>
+                        <option value="false">Pendiente de verificación</option>
+                    </select></div>
+                <button type="submit" class="btn primary full">Registrar pago</button>
+            </form>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragmentos/modal-confirmar :: modal}"></div>
+</body>
+</html>

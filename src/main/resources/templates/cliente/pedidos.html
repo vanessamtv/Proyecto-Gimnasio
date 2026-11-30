@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis pedidos')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">TIENDA / RF-10.12</p><h1>Mis pedidos.</h1></div></header>
+    <section class="card"><div class="table-wrap"><table>
+        <thead><tr><th>N°</th><th>Fecha</th><th>Productos</th><th>Total</th><th>Estado</th><th class="right"></th></tr></thead>
+        <tbody><tr th:each="p : ${pedidos}">
+            <td class="mono" th:text="'#' + ${p.id}"></td>
+            <td class="mono" th:text="${#temporals.format(p.fechaPedido,'dd/MM/yyyy HH:mm')}"></td>
+            <td><span class="thumb-row"><th:block th:each="d : ${p.detalles}"><img th:replace="~{fragmentos/ui :: imgProducto(${d.producto}, 'product-thumb small')}"></th:block></span></td>
+            <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.total,1,2)}"></td>
+            <td><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></td>
+            <td class="right"><a class="btn small secondary" th:href="@{/cliente/pedidos/{id}(id=${p.id})}">Ver</a></td></tr>
+        <tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="6" class="empty"><strong>Aún no tienes pedidos.</strong></td></tr>
+        </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

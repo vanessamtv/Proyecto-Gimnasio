@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Productos')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">TIENDA / PRODUCTOS E INVENTARIO</p>
+            <h1>Productos y stock.</h1>
+            <p class="muted">El stock baja al confirmarse un pedido y nunca puede quedar negativo (RN-13).</p>
+        </div>
+        <div class="actions"><a th:href="@{/admin/productos/nuevo}" class="btn primary">+ Nuevo producto</a></div>
+    </header>
+    <section class="card">
+        <div class="table-wrap"><table>
+            <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th class="right"></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${productos}">
+                <td><div class="person"><img th:replace="~{fragmentos/ui :: imgProducto(${p}, 'product-thumb')}">
+                    <strong th:text="${p.nombre}"></strong></div></td>
+                <td th:text="${p.categoria.nombre}"></td>
+                <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.precio,1,2)}"></td>
+                <td><span th:text="${p.stock}"></span> <span th:if="${p.activo and p.stock <= umbral}" class="badge warning">Bajo</span></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${p.activo ? 'ACTIVO' : 'INACTIVO'})}"></span></td>
+                <td><div class="actions end nowrap">
+                    <a class="btn small secondary" th:href="@{/admin/productos/{id}/editar(id=${p.id})}">Editar</a>
+                    <form th:action="@{/admin/productos/{id}/estado(id=${p.id})}" method="post" class="inline-form">
+                        <input type="hidden" name="activo" th:value="${!p.activo}">
+                        <button class="btn small secondary" th:text="${p.activo} ? 'Desactivar' : 'Reactivar'">x</button></form>
+                </div></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(productos)}"><td colspan="6" class="empty"><strong>No hay productos.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

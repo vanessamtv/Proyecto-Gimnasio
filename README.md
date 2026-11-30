@@ -1,216 +1,97 @@
-# Imperium Cross: Sistema de gestión del box
+# IMPERIUM CROSS — Sistema integral de gestión de un box de CrossFit
 
-Aplicación web empresarial para administrar **clientes, membresías y asistencias** del box de entrenamiento funcional Imperium Cross (Chosica).
+Aplicación web con **Spring Boot 4**, **Spring Security + JWT**, **Thymeleaf + Bootstrap 5** y **PostgreSQL**.
+Cubre los 12 módulos del documento de requisitos: usuarios y roles, clientes, entrenadores, planes y
+membresías, pagos, asistencias, clases y reservas, WOD, progreso físico, tienda (carrito y pedidos),
+nutrición (opcional) y reportes con PDF.
 
-Proyecto del curso **Marcos de Desarrollo Web**, UTP, Avance 3.
+- Requisitos, reglas de negocio, trazabilidad y DER en 3 diagramas: **`docs/DRF_y_DER.md`**
+- Script de base de datos PostgreSQL (29 tablas + restricciones): **`docs/imperium_cross_postgresql.sql`**
+- Seguridad, JWT, cierre de sesión y pruebas: **`LEEME_SEGURIDAD.md`**
+- Colección de Postman lista para importar: **`docs/ImperiumCross_JWT.postman_collection.json`**
 
----
+## Cómo ejecutarlo
 
-## Tecnologías
+1. Ten PostgreSQL encendido y crea en pgAdmin una base llamada **`dbimperiumcross`**
+   (las tablas se crean solas; el script de `docs/` es opcional).
+   > Si esa base ya tiene tablas de la versión anterior (`clientes`, `usuarios`, `ventas`...), no estorban,
+   > pero para empezar limpio puedes crear otra base y usar `DB_URL` (ver abajo).
+2. En una terminal, dentro de la carpeta del proyecto (donde está `pom.xml`):
 
-| Componente | Detalle |
-|---|---|
-| Lenguaje | Java 17 |
-| Framework | Spring Boot 4.1.1 (Spring Web MVC) |
-| Persistencia | Spring Data JPA con Hibernate |
-| Base de datos | PostgreSQL |
-| Validación | Spring Validation (Bean Validation) con DTO |
-| Vistas | Thymeleaf |
-| Estilos | Bootstrap 5.3.3 y hoja de estilos propia |
-| Gestión del proyecto | Maven (incluye Maven Wrapper) |
-
----
-
-## Requisitos previos
-
-1. **JDK 17** instalado (comprueba con `java -version`).
-2. **PostgreSQL** (el servidor, no solo pgAdmin) instalado y encendido en el puerto `5432`.
-3. **pgAdmin 4** (opcional, para ver las tablas).
-
-> pgAdmin es solo la ventana de administración. Para que la aplicación funcione debe estar instalado y corriendo el **servidor** de PostgreSQL.
-
----
-
-## Configuración de la base de datos
-
-1. Abre pgAdmin y conéctate a tu servidor PostgreSQL.
-2. Crea una base de datos llamada **`dbimperiumcross`**:
-   clic derecho en *Databases* → *Create* → *Database...* → nombre `dbimperiumcross` → *Save*.
-3. No hace falta crear tablas: Hibernate las genera solas al iniciar la aplicación (`spring.jpa.hibernate.ddl-auto=update`).
-
-La conexión está definida en `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/dbimperiumcross
-spring.datasource.username=postgres
-spring.datasource.password=${DB_PASSWORD}
-```
-
-Si tu PostgreSQL usa otro usuario o puerto, cámbialos en ese archivo.
-
-### La clave de la base de datos (`DB_PASSWORD`)
-
-La clave **no está escrita en el código** para no subirla a GitHub. Se lee de la variable de entorno `DB_PASSWORD`, que debes definir con la clave que pusiste al instalar PostgreSQL **antes de ejecutar la aplicación**.
-
-Si no la defines, la aplicación no inicia y muestra `Could not resolve placeholder 'DB_PASSWORD'`.
-
----
-
-## Cómo ejecutar la aplicación
-
-Abre una terminal en la carpeta del proyecto (donde está el archivo `pom.xml`). Los dos comandos deben ejecutarse **en la misma ventana de terminal**.
-
-### Windows: PowerShell
-
+**Windows (PowerShell)**
 ```powershell
-$env:DB_PASSWORD="tu_clave"
+$env:DB_PASSWORD="tu_clave_de_postgres"
+$env:PORT="8089"          # opcional; por defecto 8080
 ./mvnw spring-boot:run
 ```
 
-### Windows: CMD
-
-```cmd
-set DB_PASSWORD=tu_clave
-mvnw spring-boot:run
-```
-
-### Linux o macOS
-
+**Linux / macOS**
 ```bash
-export DB_PASSWORD="tu_clave"
+export DB_PASSWORD="tu_clave_de_postgres"
 ./mvnw spring-boot:run
 ```
 
-### Desde IntelliJ IDEA
+3. Abre `http://localhost:8080` (o el puerto que elegiste) cuando aparezca `Started GimnasioApplication`.
 
-1. Abre *Run → Edit Configurations...*
-2. Selecciona la configuración de `GimnasioApplication`.
-3. En *Environment variables* escribe `DB_PASSWORD=tu_clave`.
-4. Ejecuta con el botón *Run*.
+Variables opcionales: `DB_URL` (por defecto `jdbc:postgresql://localhost:5432/dbimperiumcross`),
+`DB_USER` (por defecto `postgres`), `JWT_SECRET`, `ADMIN_PASSWORD`, `ENTRENADOR_PASSWORD`, `NUTRICIONISTA_PASSWORD`.
 
-### Definir la variable de forma permanente en Windows (opcional)
+## Cuentas de prueba (se crean solas al primer arranque)
 
-```cmd
-setx DB_PASSWORD "tu_clave"
-```
+Todas las personas son **ficticias** (DNI, teléfonos y correos inventados).
 
-Cierra y vuelve a abrir la terminal (y el IDE) para que tome el cambio.
-
-### Abrir la aplicación
-
-Cuando en la consola aparezca `Started GimnasioApplication`, abre en el navegador:
-
-```
-http://localhost:8080
-```
-
-Para detenerla, presiona `Ctrl + C` en la terminal. Mientras esté detenida, el navegador mostrará `ERR_CONNECTION_REFUSED`.
-
----
-
-## Funcionalidades
-
-| Módulo | Ruta | Qué permite |
-|---|---|---|
-| Inicio | `/` | Indicadores: clientes activos, membresías activas, asistencias del día y clientes entrenando |
-| Clientes | `/clientes` | Listar, registrar, editar, buscar por nombre o apellido, ver ficha con historial, dar de baja y reactivar |
-| Membresías | `/membresias` | Listar, inscribir a un cliente en un plan y cancelar una membresía |
-| Asistencias | `/asistencias` | Registrar entrada y salida, ver quién entrena ahora y las asistencias del día |
-
-### CRUD de clientes
-
-| Operación | Ruta HTTP | Método del controlador | Método del servicio |
+| Rol | Correo | Contraseña | Qué verás |
 |---|---|---|---|
-| Crear | `POST /clientes/guardar` (sin id) | `guardar()` | `registrar()` |
-| Leer | `GET /clientes`, `GET /clientes/{id}` | `listar()`, `detalle()` | `listarActivos()`, `buscarPorNombre()`, `buscarPorId()` |
-| Actualizar | `GET /clientes/{id}/editar` y `POST /clientes/guardar` (con id) | `editarForm()`, `guardar()` | `actualizar()` |
-| Eliminar (baja lógica) | `POST /clientes/{id}/baja` | `darDeBaja()` | `darDeBaja()` |
-| Reactivar | `POST /clientes/{id}/reactivar` | `reactivar()` | `reactivar()` |
+| Administrador | `admin@imperiumcross.pe` | `Admin#2026` | Panel con indicadores, gráficos de ingresos y asistencias, alertas |
+| Entrenador 1 | `entrenador@imperiumcross.pe` | `Coach#2026` | Carlos Ramírez — Halterofilia (4 clientes) |
+| Entrenador 2 | `entrenador2@imperiumcross.pe` | `Coach#2026` | Andrea Salas — Gimnasia y movilidad (4 clientes) |
+| Entrenador 3 | `entrenador3@imperiumcross.pe` | `Coach#2026` | Miguel Torres — Acondicionamiento metabólico (4 clientes) |
+| Nutricionista 1 | `nutricionista@imperiumcross.pe` | `Nutri#2026` | Lucía Torres — 3 pacientes con evaluaciones y planes |
+| Nutricionista 2 | `nutricionista2@imperiumcross.pe` | `Nutri#2026` | Renato Paredes — 2 pacientes (1 con seguimiento pendiente) |
+| Clientes 1 a 100 | `cliente1@demo.imperiumcross.pe` … `cliente100@demo.imperiumcross.pe` | `Cliente#2026` | Los 12 primeros tienen historial completo (tabla de abajo); del 13 al 100 sirven para probar la búsqueda y la paginación de 25 en 25 |
 
-La baja es **lógica**: el cliente pasa a `activo = false` y se conserva su historial de membresías y asistencias.
+Clientes con casos útiles para la exposición:
 
----
-
-## Reglas de negocio
-
-- DNI y correo electrónico **únicos** por cliente.
-- Edad mínima de **16 años** para inscribirse.
-- Planes **SMART** (S/ 109.90), **BLACK** (S/ 59.90) y **FIT** (S/ 59.90), con vigencia de **30 días**.
-- Si el cliente ya tiene una membresía vigente, la nueva comienza al día siguiente de su vencimiento.
-- No se puede registrar asistencia sin membresía vigente, ni dos entradas abiertas el mismo día.
-- Una tarea programada (`@Scheduled`) se ejecuta todos los días a la **1:00 a. m.** y marca como `VENCIDA` las membresías cuya fecha de fin ya pasó.
-
-## Validaciones (Spring Validation)
-
-Las reglas de formato están en los DTO del paquete `dto`, se activan con `@Valid` y `BindingResult` en el controlador, y los mensajes se muestran en la vista con `th:errors`.
-
-| DTO | Reglas |
+| Cuenta | Situación |
 |---|---|
-| `ClienteDTO` | Nombres y apellidos obligatorios (máx. 80); DNI de 8 dígitos; teléfono de 9 dígitos; correo con formato válido; fecha de nacimiento anterior a hoy |
-| `MembresiaDTO` | Cliente, plan y local obligatorios |
+| `cliente1` (Valeria Rojas) | Membresía trimestral activa, reservas próximas y una cancelada, WOD de hoy registrado, progreso, plan nutricional, un pedido entregado y otro pendiente |
+| `cliente3` (Camila Vargas) | Carrito con productos sin confirmar, pedido pagado, plan nutricional |
+| `cliente4` y `cliente6` | Membresía que **vence en 3–4 días** (aparecen en las alertas del administrador) |
+| `cliente10` | Membresía que vence **hoy** |
+| `cliente11` | Membresía **vencida** sin renovar |
+| `cliente12` | Membresía **pendiente de pago** con un abono por Yape por confirmar |
 
----
+Los datos de demostración se calculan **a partir del día de arranque** (siempre hay clases próximas y
+asistencias recientes) y se cargan **una sola vez**. Incluyen 11 clases (anteriores y próximas) con reservas,
+7 WOD con ejercicios y resultados, asistencias de las últimas 2 semanas, mediciones, 15 productos con imagen,
+6 pedidos y pagos de los últimos 5 meses. Para no cargarlos: `$env:DEMO_DATOS="false"`.
+Para volver a cargarlos desde cero, usa una base vacía.
 
-## Arquitectura y estructura del proyecto
+También puedes crear tu propia cuenta de cliente en **/registro** y entrar con ella al instante.
 
-Arquitectura cliente-servidor por capas: `Navegador → Controller → Service → Repository → PostgreSQL`. Thymeleaf devuelve el HTML ya renderizado.
+## Recorrido sugerido para la demo
+
+1. **Admin** → panel: indicadores, gráficos y alertas de membresías por vencer.
+2. Personas › Clientes: registra un cliente → **+ Membresía** (queda *pendiente de pago*) → registra el pago → *activa*.
+   Si repites el mismo número de operación Yape/Plin, el sistema lo rechaza.
+3. **Entrenador** (`entrenador@…`): mira su próxima clase y participantes, crea un WOD y publícalo, registra progreso.
+4. **Cliente** (`cliente1@…`, en otra ventana o incógnito): reserva una clase (no se puede reservar dos veces ni
+   superar la capacidad), registra su resultado del WOD, agrega productos al carrito y confirma el pedido.
+5. **Nutricionista**: pacientes, comparación de mediciones (Δ peso, % grasa) y plan por comidas.
+6. **Admin**: asistencias con historial filtrable, cobra el pedido (descuenta stock) y descarga **Reportes › PDF**.
+7. Menú de usuario › **Demostración JWT** (`/demo/jwt`): token decodificado y pruebas 200 / 401 / 403.
+8. **Cerrar sesión** y pulsar *Atrás* en el navegador: vuelve al login, no muestra la página anterior.
+
+## Estructura
 
 ```
-src/main/java/pe/edu/utp/gimnasio/
-├─ GimnasioApplication.java      (@SpringBootApplication, @EnableScheduling)
-├─ controller/                   ClienteController, MembresiaController,
-│                                AsistenciaController, HomeController
-├─ dto/                          ClienteDTO, MembresiaDTO
-├─ model/                        Cliente, Membresia, Asistencia  (entidades JPA)
-├─ repository/                   ClienteRepository, MembresiaRepository,
-│                                AsistenciaRepository
-└─ service/                      ClienteService, MembresiaService,
-                                 AsistenciaService
-
-src/main/resources/
-├─ application.properties
-├─ static/css/panel.css, static/img/
-└─ templates/                    index, fragments, clientes/*, membresias/*,
-                                 asistencias/*
+src/main/java/pe/edu/utp/gimnasio
+├─ config/       SecurityConfig (2 cadenas: web + JWT), JwtConfig, NavAdvice, DataInitializer
+├─ model/        29 entidades JPA según el DER
+├─ repository/   Spring Data JPA (consultas derivadas, JPQL y bloqueos FOR UPDATE)
+├─ service/      reglas de negocio RN-01 a RN-16, reportes y PDF
+├─ dto/          formularios con Bean Validation y DTO de la API
+└─ controller/   admin/, entrenador, cliente, nutricionista, auth, tienda y api/
+src/main/resources/templates   vistas Thymeleaf por rol + fragmentos reutilizables
+docs/                          DRF + DER y script SQL de PostgreSQL
 ```
-
-**Modelo de datos:** un cliente tiene muchas membresías y muchas asistencias (`@OneToMany` en `Cliente`; `@ManyToOne` con `@JoinColumn(name = "cliente_id")` en `Membresia` y `Asistencia`).
-
----
-
-## Solución de problemas
-
-| Mensaje o síntoma | Causa | Solución |
-|---|---|---|
-| `Connection to localhost:5432 refused` | El servidor de PostgreSQL no está instalado o está apagado | Instala PostgreSQL o inícialo desde `services.msc` (servicio `postgresql-x64-...`) |
-| `database "dbimperiumcross" does not exist` | Falta crear la base | Créala en pgAdmin (ver *Configuración de la base de datos*) |
-| `password authentication failed for user "postgres"` | `DB_PASSWORD` no coincide con la clave de PostgreSQL | Define `DB_PASSWORD` con la clave correcta |
-| `Could not resolve placeholder 'DB_PASSWORD'` | La variable de entorno no está definida | Defínela en la misma terminal donde ejecutas Maven |
-| `Port 8080 was already in use` | Otra aplicación usa el puerto 8080 | Cierra la otra aplicación o cambia `server.port` en `application.properties` |
-| `ERR_CONNECTION_REFUSED` en el navegador | La aplicación no está corriendo | Ejecuta `./mvnw spring-boot:run` y espera a ver `Started GimnasioApplication` |
-
-Para comprobar si PostgreSQL escucha en el puerto 5432 (Windows):
-
-```cmd
-netstat -ano | findstr 5432
-```
-
-Debe aparecer una línea con `LISTENING`.
-
----
-
-## Integrantes
-
-- Aylas Valdez, Alexander Hernán
-- Mendoza Laurente, Jose
-- Paredes Huarcaya, Fabián Andrés
-- Tito Valerio, Vanessa Mariana
-
-**Docente:** Hermitaño Atencio, Bernardo Clímaco
-**Curso:** Marcos de Desarrollo Web, UTP, Lima, Perú, 2026
-
----
-
-## Próximos avances
-
-- Control de acceso (login) con Spring Security.

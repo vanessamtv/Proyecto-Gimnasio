@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Progreso físico')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{${volver}}">← Volver</a>
+    <header class="page-heading">
+        <div><p class="eyebrow">PROGRESO FÍSICO (RF-09)</p>
+            <h1 th:text="${cliente.nombreCompleto}">Cliente</h1>
+            <p class="muted">Peso, estatura, % de grasa e IMC a lo largo del tiempo.</p></div>
+    </header>
+    <div class="grid-2" th:if="${asistencias != null}" style="margin-bottom:24px">
+        <section class="card card-body-pad">
+            <p class="eyebrow">DATOS BÁSICOS Y MEMBRESÍA</p>
+            <dl class="kv" style="margin-top:10px">
+                <dt>Edad</dt><dd th:text="${cliente.edad} + ' años'"></dd>
+                <dt>Teléfono</dt><dd th:text="${cliente.telefono ?: '-'}"></dd>
+                <dt>Membresía</dt><dd>
+                    <span th:if="${membresia != null}" class="badge success" th:text="${membresia.plan.nombre} + ' · vence ' + ${#temporals.format(membresia.fechaVencimiento,'dd/MM/yyyy')}"></span>
+                    <span th:if="${membresia == null}" class="badge neutral">Sin membresía vigente</span></dd>
+                <dt>Asistencias del mes</dt><dd th:text="${asistenciasMes}"></dd>
+            </dl>
+        </section>
+        <section class="card">
+            <div class="toolbar"><div><p class="eyebrow">ASISTENCIAS</p><h2>Últimas visitas</h2></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th></tr></thead>
+                <tbody><tr th:each="a : ${asistencias}">
+                    <td class="mono" th:text="${#temporals.format(a.fecha,'dd/MM/yyyy')}"></td>
+                    <td class="mono" th:text="${#temporals.format(a.horaEntrada,'HH:mm')}"></td>
+                    <td class="mono" th:text="${a.horaSalida != null} ? ${#temporals.format(a.horaSalida,'HH:mm')} : 'En curso'"></td></tr>
+                <tr th:if="${#lists.isEmpty(asistencias)}"><td colspan="3" class="empty"><strong>Sin asistencias.</strong></td></tr>
+                </tbody></table></div>
+        </section>
+    </div>
+    <section class="card">
+        <div class="toolbar"><div><h2>Evolución</h2></div></div>
+        <th:block th:replace="~{fragmentos/ui :: graficoProgreso}"></th:block>
+    </section>
+    <div class="grid-2 section-gap" th:style="${accion == null} ? 'grid-template-columns:1fr' : ''">
+        <section class="card">
+            <div class="table-wrap"><table>
+                <thead><tr><th>Fecha</th><th>Peso</th><th>Estatura</th><th>% grasa</th><th>IMC</th><th>Observaciones</th><th>Registró</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${historial}">
+                    <td class="mono" th:text="${#temporals.format(p.fechaEvaluacion,'dd/MM/yyyy')}"></td>
+                    <td th:text="${p.peso} + ' kg'"></td><td th:text="${p.estatura} + ' m'"></td>
+                    <td th:text="${p.porcentajeGrasa != null} ? ${p.porcentajeGrasa} + ' %' : '-'"></td>
+                    <td th:text="${p.imc}"></td>
+                    <td class="small-text" th:text="${p.observaciones ?: '-'}"></td>
+                    <td class="small-text muted" th:text="${p.usuarioRegistro.nombreMostrar}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(historial)}"><td colspan="7" class="empty"><strong>Sin evaluaciones todavía.</strong></td></tr>
+                </tbody></table></div>
+        </section>
+        <form th:if="${accion != null}" th:action="@{${accion}}" th:object="${progreso}" method="post" class="card form-card" novalidate>
+            <div class="form-heading"><p class="eyebrow">RF-09.1 / RF-09.5</p><h2>Nueva evaluación</h2></div>
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('fechaEvaluacion','Fecha','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('peso','Peso (kg)','number','72.5',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('estatura','Estatura (m)','number','1.70',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('porcentajeGrasa','% grasa','number','Opcional',false)}"></div>
+            </div>
+            <div class="field"><label for="observaciones">Observaciones</label>
+                <textarea id="observaciones" th:field="*{observaciones}" rows="3" maxlength="500"></textarea></div>
+            <button type="submit" class="btn primary full">Registrar evaluación</button>
+        </form>
+    </div>
+    <section class="card section-gap" th:if="${resultados != null}">
+        <div class="toolbar"><div><p class="eyebrow">RF-08</p><h2>Resultados en WOD</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>WOD</th><th>Tiempo</th><th>Rondas</th><th>Reps</th><th>Puntos</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${resultados}">
+                <td class="mono" th:text="${#temporals.format(r.wod.fecha,'dd/MM/yyyy')}"></td>
+                <td th:text="${r.wod.nombre}"></td><td class="mono" th:text="${r.tiempoRealizado ?: '-'}"></td>
+                <td th:text="${r.rondasCompletadas ?: '-'}"></td><td th:text="${r.repeticionesCompletadas ?: '-'}"></td><td th:text="${r.puntuacion ?: '-'}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(resultados)}"><td colspan="6" class="empty"><strong>Sin resultados registrados.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel del entrenador')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">ENTRENADOR</p>
+        <h1 th:text="'Hola, coach ' + ${entrenador.nombres} + '.'">Hola.</h1>
+        <p class="muted" th:text="${entrenador.especialidad != null} ? 'Especialidad: ' + ${entrenador.especialidad} : 'Tus clases, clientes y WOD.'"></p></div>
+        <div class="actions"><a th:href="@{/entrenador/wods/nuevo}" class="btn primary">+ Nuevo WOD</a>
+            <a th:href="@{/entrenador/clases}" class="btn secondary">Mis clases</a></div></header>
+    <section class="stats">
+        <a class="stat" th:href="@{/entrenador/clientes}"><span>Clientes asignados</span><strong th:text="${#lists.size(asignados)}">0</strong><small>Ver seguimiento ↗</small></a>
+        <a class="stat" th:href="@{/entrenador/clases}"><span>Clases programadas</span><strong th:text="${#lists.size(clases)}">0</strong><small>Próximas sesiones ↗</small></a>
+        <a class="stat" th:href="@{/entrenador/wods}"><span>WOD publicados</span><strong th:text="${wodsPublicados}">0</strong><small>Gestionar ↗</small></a>
+        <div class="stat stat-dark"><span>Resultados recientes</span><strong th:text="${#lists.size(resultados)}">0</strong><small>En tus WOD</small></div>
+    </section>
+
+    <section class="card section-gap" th:if="${siguiente != null}">
+        <div class="toolbar"><div><p class="eyebrow">PRÓXIMA SESIÓN</p>
+            <h2 th:text="${siguiente.nombre} + ' · ' + ${#temporals.format(siguiente.fecha,'EEEE dd/MM')} + ' ' + ${#temporals.format(siguiente.horaInicio,'HH:mm')}">Clase</h2>
+            <span class="muted" th:text="${siguiente.cuposOcupados} + ' de ' + ${siguiente.capacidadMaxima} + ' cupos reservados'"></span></div>
+            <a class="btn small primary" th:href="@{/entrenador/clases/{id}(id=${siguiente.id})}">Ver participantes</a></div>
+        <div class="card-body-pad" style="display:flex;flex-wrap:wrap;gap:10px">
+            <span th:each="r : ${participantes}" th:if="${r.ocupaCupo()}" class="person badge neutral" style="padding:6px 10px">
+                <span th:text="${r.cliente.nombreCompleto}"></span></span>
+            <span th:if="${#lists.isEmpty(participantes)}" class="muted">Aún no hay reservas para esta clase.</span>
+        </div>
+    </section>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><h2>Próximas sesiones</h2></div></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="c : ${clases}"><span><strong th:text="${c.nombre}"></strong><br>
+                    <small class="muted" th:text="${#temporals.format(c.fecha,'EEE dd/MM')} + ' · ' + ${#temporals.format(c.horaInicio,'HH:mm')} + '–' + ${#temporals.format(c.horaFin,'HH:mm')}"></small></span>
+                    <a class="btn small secondary" th:href="@{/entrenador/clases/{id}(id=${c.id})}" th:text="${c.cuposOcupados} + '/' + ${c.capacidadMaxima} + ' inscritos'"></a></li>
+                <li th:if="${#lists.isEmpty(clases)}" class="muted">No tienes clases programadas.</li></ul></section>
+        <section class="card"><div class="toolbar"><div><h2>Resultados recientes</h2></div></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="r : ${resultados}"><span><strong th:text="${r.cliente.nombreCompleto}"></strong><br>
+                    <small class="muted" th:text="${r.wod.nombre} + ' · ' + ${#temporals.format(r.fechaRegistro,'dd/MM')}"></small></span>
+                    <span class="mono" th:text="${r.tiempoRealizado != null} ? ${r.tiempoRealizado} : (${r.puntuacion != null} ? ${r.puntuacion} + ' pts' : ${r.rondasCompletadas} + ' rondas')"></span></li>
+                <li th:if="${#lists.isEmpty(resultados)}" class="muted">Aún no hay resultados en tus WOD.</li></ul></section>
+    </div>
+
+    <div class="grid-2 section-gap">
+        <section class="card"><div class="toolbar"><div><h2>Mis clientes</h2></div></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="a : ${asignados}"><span class="person"><span class="avatar" th:text="${a.cliente.iniciales}">AB</span>
+                    <span th:text="${a.cliente.nombreCompleto}"></span></span>
+                    <a class="btn small secondary" th:href="@{/entrenador/clientes/{id}(id=${a.cliente.id})}">Seguimiento</a></li>
+                <li th:if="${#lists.isEmpty(asignados)}" class="muted">Aún no tienes clientes asignados.</li></ul></section>
+        <section class="card"><div class="toolbar"><div><h2>Mis WOD</h2></div></div>
+            <ul class="wod-lista card-body-pad">
+                <li th:each="w : ${wods}"><span><strong th:text="${w.nombre}"></strong><br>
+                    <small class="muted" th:text="${#temporals.format(w.fecha,'dd/MM/yyyy')}"></small></span>
+                    <span th:replace="~{fragmentos/ui :: estado(${w.estado})}"></span></li>
+                <li th:if="${#lists.isEmpty(wods)}" class="muted">Aún no creas WOD.</li></ul></section>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

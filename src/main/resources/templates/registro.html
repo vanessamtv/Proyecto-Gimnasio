@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Crear cuenta')}"></head>
+<body class="auth-body">
+<main class="auth-wrap">
+    <section class="card auth-card auth-wide">
+        <p class="eyebrow">IMPERIUM CROSS / SOCIOS</p>
+        <h1>Crea tu cuenta</h1>
+        <p class="muted auth-sub">Con tu cuenta podrás reservar clases, ver tus WOD, tu progreso y comprar en la tienda.</p>
+
+        <div th:if="${error}" class="alert error" role="alert"><span th:text="${error}"></span></div>
+
+        <form th:action="@{/registro}" th:object="${registro}" method="post" novalidate>
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('nombres','Nombres','text','Ej. Diego',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('apellidos','Apellidos','text','Ej. Quiñones Ruiz',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('dni','DNI','text','8 dígitos',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('fechaNacimiento','Fecha de nacimiento','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('telefono','Teléfono','tel','9 dígitos',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('direccion','Dirección','text','Opcional',false)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('correo','Correo electrónico','email','nombre@correo.com',true)}"></div>
+                <div></div>
+                <div th:replace="~{fragmentos/campos :: campo('password','Contraseña','password','Mínimo 8, con letras y números',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('confirmarPassword','Confirmar contraseña','password','',true)}"></div>
+            </div>
+            <div class="form-actions">
+                <a th:href="@{/login}" class="btn secondary">Ya tengo cuenta</a>
+                <button type="submit" class="btn primary">Crear cuenta →</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

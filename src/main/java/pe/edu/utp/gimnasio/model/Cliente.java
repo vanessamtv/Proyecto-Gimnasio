@@ -1,90 +1,92 @@
 package pe.edu.utp.gimnasio.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
-import java.time.Period;
-import java.util.ArrayList;
-import java.util.List;
 
-/**
- * Cliente inscrito en Imperium Cross. Un cliente puede tener varias membresias
- * a lo largo del tiempo (historial) y varias asistencias registradas.
- */
+/** CLIENTE: perfil del socio. Se desactiva, nunca se borra (RN-16). */
 @Entity
-@Table(name = "clientes", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "dni"),
-        @UniqueConstraint(columnNames = "email")
-})
+@Table(name = "cliente")
 public class Cliente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_cliente")
     private Long id;
 
-    @NotBlank(message = "El nombre es obligatorio")
-    @Size(max = 80)
-    private String nombres;
-
-    @NotBlank(message = "El apellido es obligatorio")
-    @Size(max = 80)
-    private String apellidos;
+    @OneToOne
+    @JoinColumn(name = "id_usuario", unique = true)
+    private Usuario usuario;
 
     @NotBlank(message = "El DNI es obligatorio")
     @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 digitos")
-    @Column(length = 8)
+    @Column(nullable = false, unique = true, length = 8)
     private String dni;
 
-    @NotBlank(message = "El email es obligatorio")
-    @Email(message = "El email no tiene un formato valido")
-    private String email;
+    @NotBlank(message = "Los nombres son obligatorios")
+    @Size(max = 80)
+    @Column(nullable = false, length = 80)
+    private String nombres;
 
-    @NotBlank(message = "El telefono es obligatorio")
-    @Pattern(regexp = "\\d{9}", message = "El telefono debe tener 9 digitos")
+    @NotBlank(message = "Los apellidos son obligatorios")
+    @Size(max = 80)
+    @Column(nullable = false, length = 80)
+    private String apellidos;
+
+    @Pattern(regexp = "^$|\\d{9}", message = "El telefono debe tener 9 digitos")
     @Column(length = 9)
     private String telefono;
 
     @NotNull(message = "La fecha de nacimiento es obligatoria")
     @Past(message = "La fecha de nacimiento debe ser anterior a hoy")
+    @Column(name = "fecha_nacimiento", nullable = false)
     private LocalDate fechaNacimiento;
 
-    @Column(nullable = false, updatable = false)
+    @Size(max = 200)
+    @Column(length = 200)
+    private String direccion;
+
+    @Column(name = "fecha_registro", nullable = false, updatable = false)
     private LocalDate fechaRegistro = LocalDate.now();
 
-    /** Baja logica: permite "eliminar" un cliente sin borrar su historial. */
-    @Column(nullable = false)
+    @Column(name = "estado", nullable = false)
     private boolean activo = true;
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Membresia> membresias = new ArrayList<>();
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Asistencia> asistencias = new ArrayList<>();
 
     public Cliente() {
     }
 
-    // ---------- Logica de negocio propia de la entidad ----------
-
-    /** Edad calculada a partir de la fecha de nacimiento (regla de negocio simple). */
     @Transient
-    public int getEdad() {
-        if (fechaNacimiento == null) return 0;
-        return Period.between(fechaNacimiento, LocalDate.now()).getYears();
-    }
-
     public String getNombreCompleto() {
         return nombres + " " + apellidos;
     }
 
-    // ---------- Getters / Setters ----------
+    @Transient
+    public String getCorreo() {
+        return usuario != null ? usuario.getCorreo() : null;
+    }
+
+    @Transient
+    public String getIniciales() {
+        return (nombres == null || nombres.isEmpty() ? "?" : nombres.substring(0, 1))
+                + (apellidos == null || apellidos.isEmpty() ? "" : apellidos.substring(0, 1));
+    }
+
+    @Transient
+    public int getEdad() {
+        return fechaNacimiento == null ? 0 : java.time.Period.between(fechaNacimiento, LocalDate.now()).getYears();
+    }
+
+    // ---------- Getters y setters ----------
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+
+    public String getDni() { return dni; }
+    public void setDni(String dni) { this.dni = dni; }
 
     public String getNombres() { return nombres; }
     public void setNombres(String nombres) { this.nombres = nombres; }
@@ -92,17 +94,14 @@ public class Cliente {
     public String getApellidos() { return apellidos; }
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
 
-    public String getDni() { return dni; }
-    public void setDni(String dni) { this.dni = dni; }
-
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }
 
     public LocalDate getFechaNacimiento() { return fechaNacimiento; }
     public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
+
+    public String getDireccion() { return direccion; }
+    public void setDireccion(String direccion) { this.direccion = direccion; }
 
     public LocalDate getFechaRegistro() { return fechaRegistro; }
     public void setFechaRegistro(LocalDate fechaRegistro) { this.fechaRegistro = fechaRegistro; }
@@ -110,9 +109,4 @@ public class Cliente {
     public boolean isActivo() { return activo; }
     public void setActivo(boolean activo) { this.activo = activo; }
 
-    public List<Membresia> getMembresias() { return membresias; }
-    public void setMembresias(List<Membresia> membresias) { this.membresias = membresias; }
-
-    public List<Asistencia> getAsistencias() { return asistencias; }
-    public void setAsistencias(List<Asistencia> asistencias) { this.asistencias = asistencias; }
 }

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('WOD')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/entrenador/wods}">← Volver a mis WOD</a>
+    <div class="form-layout">
+        <aside class="form-aside">
+            <p class="eyebrow">RF-08.1 / RF-08.4</p>
+            <h2 th:text="${wodForm.id == null} ? 'Nuevo WOD' : 'Editar WOD'">WOD</h2>
+            <p>Después de guardar podrás agregar los ejercicios y publicarlo.</p>
+        </aside>
+        <form th:action="@{/entrenador/wods}" th:object="${wodForm}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('nombre','Nombre','text','Ej. Fran',true)}"></div>
+                <div class="field"><label for="tipoEntrenamiento">Tipo <span>*</span></label>
+                    <select id="tipoEntrenamiento" th:field="*{tipoEntrenamiento}" th:classappend="${#fields.hasErrors('tipoEntrenamiento')} ? 'invalid'">
+                        <option value="">Selecciona</option>
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${#strings.replace(t.name(),'_',' ')}"></option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('tipoEntrenamiento')}" th:errors="*{tipoEntrenamiento}"></small></div>
+                <div th:replace="~{fragmentos/campos :: campo('fecha','Fecha','date','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('tiempoObjetivo','Tiempo objetivo (min)','number','Ej. 12',false)}"></div>
+                <div class="field"><label for="claseId">Clase (opcional)</label>
+                    <select id="claseId" th:field="*{claseId}">
+                        <option value="">Sin clase</option>
+                        <option th:each="c : ${clases}" th:value="${c.id}" th:text="${#temporals.format(c.fecha,'dd/MM')} + ' ' + ${c.nombre}"></option>
+                    </select></div>
+            </div>
+            <div class="field"><label for="descripcion">Descripción</label>
+                <textarea id="descripcion" th:field="*{descripcion}" rows="3" maxlength="500" placeholder="Ej. 21-15-9 de thrusters y pull-ups"></textarea></div>
+            <div class="form-actions">
+                <a th:href="@{/entrenador/wods}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar WOD →</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

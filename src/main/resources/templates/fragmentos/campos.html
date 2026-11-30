@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Campo de formulario con su mensaje de validación (debe ir dentro de un <form th:object="..."> ) -->
+<div class="field" th:fragment="campo(nombre, etiqueta, tipo, ayuda, req)">
+    <label th:for="${nombre}">
+        <th:block th:text="${etiqueta}">Etiqueta</th:block>
+        <span th:if="${req}">*</span>
+    </label>
+    <input th:type="${tipo}" th:field="*{__${nombre}__}" th:placeholder="${ayuda}"
+           th:classappend="${#fields.hasErrors(nombre)} ? 'invalid'">
+    <small class="field-error" th:if="${#fields.hasErrors(nombre)}" th:errors="*{__${nombre}__}"></small>
+</div>
+</body>
+</html>

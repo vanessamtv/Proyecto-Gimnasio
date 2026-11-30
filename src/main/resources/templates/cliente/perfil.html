@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis datos')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">MI CUENTA / DATOS PERSONALES</p><h1>Mis datos.</h1>
+        <p class="muted">Puedes actualizar tu teléfono y dirección. Para otros cambios acércate a recepción.</p></div></header>
+    <div class="grid-2">
+        <section class="card card-body-pad">
+            <dl class="kv">
+                <dt>Nombre</dt><dd th:text="${cliente.nombreCompleto}"></dd>
+                <dt>DNI</dt><dd th:text="${cliente.dni}"></dd>
+                <dt>Correo</dt><dd th:text="${cliente.correo}"></dd>
+                <dt>Nacimiento</dt><dd th:text="${#temporals.format(cliente.fechaNacimiento,'dd/MM/yyyy')}"></dd>
+                <dt>Socio desde</dt><dd th:text="${#temporals.format(cliente.fechaRegistro,'dd/MM/yyyy')}"></dd>
+            </dl>
+            <a th:href="@{/cuenta}" class="btn secondary" style="margin-top:18px">Cambiar contraseña</a>
+        </section>
+        <form th:action="@{/cliente/perfil}" th:object="${perfil}" method="post" class="card form-card" novalidate>
+            <div th:replace="~{fragmentos/campos :: campo('telefono','Teléfono','tel','9 dígitos',false)}"></div>
+            <div th:replace="~{fragmentos/campos :: campo('direccion','Dirección','text','',false)}"></div>
+            <button type="submit" class="btn primary full">Guardar cambios</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

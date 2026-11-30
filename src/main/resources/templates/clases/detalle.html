@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Clase')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{${base}}">← Volver a clases</a>
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow" th:text="${#temporals.format(clase.fecha,'EEEE dd/MM/yyyy')} + ' · ' + ${#temporals.format(clase.horaInicio,'HH:mm')} + '–' + ${#temporals.format(clase.horaFin,'HH:mm')}">FECHA</p>
+            <h1 th:text="${clase.nombre}">Clase</h1>
+            <p class="muted" th:text="'Entrenador: ' + ${clase.entrenador.nombreCompleto} + (${clase.descripcion != null} ? ' · ' + ${clase.descripcion} : '')"></p>
+        </div>
+        <div class="actions">
+            <span th:replace="~{fragmentos/ui :: estado(${clase.estado})}"></span>
+            <th:block th:if="${clase.estado.name() == 'PROGRAMADA'}">
+                <a th:if="${base == '/admin/clases'}" class="btn secondary" th:href="@{/admin/clases/{id}/editar(id=${clase.id})}">Editar</a>
+                <button th:if="${base == '/admin/clases'}" type="button" class="btn danger" data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                        th:attr="data-action=@{/admin/clases/{id}/cancelar(id=${clase.id})},data-texto='¿Cancelar la clase? Se liberan todas las reservas.'">Cancelar clase</button>
+                <form th:if="${clase.yaEmpezo()}" th:action="@{${base + '/' + clase.id + '/finalizar'}}" method="post" class="inline-form">
+                    <button class="btn primary">Finalizar clase</button></form>
+            </th:block>
+        </div>
+    </header>
+    <section class="stats stats-3">
+        <div class="stat"><span>Capacidad</span><strong th:text="${clase.capacidadMaxima}">0</strong><small>Cupo máximo (RN-08)</small></div>
+        <div class="stat"><span>Reservas</span><strong th:text="${clase.cuposOcupados}">0</strong><small>Ocupan cupo</small></div>
+        <div class="stat"><span>Disponibles</span><strong th:text="${clase.cuposDisponibles}">0</strong><small>Cupos libres</small></div>
+    </section>
+    <section class="card section-gap">
+        <div class="toolbar"><div><p class="eyebrow">RF-07.9 / RF-07.10</p><h2>Participantes</h2>
+            <span class="muted" th:unless="${clase.yaEmpezo()}">La asistencia se marca cuando la clase empieza.</span></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Cliente</th><th>Reservó</th><th>Estado</th><th class="right">Asistencia</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${participantes}">
+                <td><strong th:text="${r.cliente.nombreCompleto}"></strong></td>
+                <td class="mono" th:text="${#temporals.format(r.fechaReserva,'dd/MM HH:mm')}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${r.estado})}"></span></td>
+                <td><div class="actions end nowrap" th:if="${r.estado.name() != 'CANCELADA' and clase.estado.name() != 'CANCELADA' and clase.yaEmpezo()}">
+                    <form th:action="@{${base + '/' + clase.id + '/reservas/' + r.id}}" method="post" class="inline-form">
+                        <input type="hidden" name="asistio" value="true"><button class="btn small primary">Asistió</button></form>
+                    <form th:action="@{${base + '/' + clase.id + '/reservas/' + r.id}}" method="post" class="inline-form">
+                        <input type="hidden" name="asistio" value="false"><button class="btn small secondary">No asistió</button></form>
+                </div></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(participantes)}"><td colspan="4" class="empty"><strong>Sin reservas todavía.</strong></td></tr>
+            </tbody></table></div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<div th:replace="~{fragmentos/modal-confirmar :: modal}"></div>
+</body>
+</html>

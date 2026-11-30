@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Rodilleras 7 mm (par)">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15171c"/><stop offset="1" stop-color="#3a1f25"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="400" cy="320" r="250" fill="url(#l)"/>
+<path d="M330 180h140l10 300H320z" fill="#2a2e36"/><path d="M330 180h140l3 60H327z" fill="#c72c39"/><path d="M322 430h156l2 50H320z" fill="#c72c39"/><circle cx="400" cy="330" r="34" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>
+<text x="40" y="560" font-size="26" font-weight="700" fill="#ffffff" opacity=".85" font-family="Arial">Rodilleras 7 mm (par)</text>
+<text x="760" y="60" font-size="20" font-weight="800" text-anchor="end" fill="#ff8792" font-family="Arial" letter-spacing="3">IMPERIUM CROSS</text>
+</svg>

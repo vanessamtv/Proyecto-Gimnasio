@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Producto')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <a class="back-link" th:href="@{/admin/productos}">← Volver a productos</a>
+    <div class="form-layout">
+        <aside class="form-aside">
+            <p class="eyebrow">RF-10.1 / RF-10.2</p>
+            <h2 th:text="${producto.id == null} ? 'Nuevo producto' : 'Editar producto'">Producto</h2>
+            <p>Cambiar el precio no altera los pedidos anteriores: guardan el precio de la compra (RN-12).</p>
+        </aside>
+        <form th:action="@{/admin/productos}" th:object="${producto}" method="post" class="card form-card" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div th:replace="~{fragmentos/campos :: campo('nombre','Nombre','text','',true)}"></div>
+                <div class="field"><label for="categoriaId">Categoría <span>*</span></label>
+                    <select id="categoriaId" th:field="*{categoriaId}" th:classappend="${#fields.hasErrors('categoriaId')} ? 'invalid'">
+                        <option value="">Selecciona</option>
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}"></small></div>
+                <div th:replace="~{fragmentos/campos :: campo('precio','Precio (S/)','number','',true)}"></div>
+                <div th:replace="~{fragmentos/campos :: campo('stock','Stock','number','',true)}"></div>
+            </div>
+            <div th:replace="~{fragmentos/campos :: campo('imagen','URL de la imagen','text','https://... o /img/productos/guantes.svg',false)}"></div>
+            <div class="field"><span class="muted small-text">Vista previa</span>
+                <img id="vistaPrevia" class="product-preview" alt="Vista previa"
+                     th:src="${producto.imagen != null and !#strings.isEmpty(producto.imagen)} ? @{${producto.imagen}} : @{/img/producto-sin-imagen.svg}"
+                     onerror="this.onerror=null; this.src='/img/producto-sin-imagen.svg';">
+                <script>
+                    document.getElementById('imagen')?.addEventListener('input', e => {
+                        const img = document.getElementById('vistaPrevia');
+                        img.onerror = () => { img.onerror = null; img.src = '/img/producto-sin-imagen.svg'; };
+                        img.src = e.target.value || '/img/producto-sin-imagen.svg';
+                    });
+                </script>
+            </div>
+            <div class="field"><label for="descripcion">Descripción</label>
+                <textarea id="descripcion" th:field="*{descripcion}" rows="3" maxlength="500"></textarea></div>
+            <div class="form-actions">
+                <a th:href="@{/admin/productos}" class="btn secondary">Cancelar</a>
+                <button type="submit" class="btn primary">Guardar producto →</button>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('WOD')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">ENTRENAMIENTO / RF-08.5</p><h1>WOD publicados.</h1>
+        <p class="muted">Abre un WOD para ver los ejercicios, el ranking y registrar tu resultado.</p></div></header>
+    <section class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Fecha</th><th>WOD</th><th>Tipo</th><th>Entrenador</th><th class="right"></th></tr></thead>
+        <tbody><tr th:each="w : ${wods}">
+            <td class="mono" th:text="${#temporals.format(w.fecha,'dd/MM/yyyy')}"></td>
+            <td><strong th:text="${w.nombre}"></strong></td>
+            <td th:text="${#strings.replace(w.tipoEntrenamiento.name(),'_',' ')}"></td>
+            <td th:text="${w.entrenador.nombreCompleto}"></td>
+            <td class="right"><a class="btn small secondary" th:href="@{/cliente/wods/{id}(id=${w.id})}">Ver</a></td></tr>
+        <tr th:if="${#lists.isEmpty(wods)}"><td colspan="5" class="empty"><strong>Aún no hay WOD publicados.</strong></td></tr>
+        </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

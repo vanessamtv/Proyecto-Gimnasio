@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mi membresía')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<div th:replace="~{fragments :: mensajes}"></div>
+<main id="contenido" class="container page">
+    <header class="page-heading"><div><p class="eyebrow">MI BOX / MEMBRESÍA Y PAGOS</p><h1>Mi membresía.</h1></div></header>
+    <div class="alert" th:classappend="${vigente != null} ? 'success' : 'warning'">
+        <span th:if="${vigente != null}" th:text="'Plan ' + ${vigente.plan.nombre} + ' vigente hasta el ' + ${#temporals.format(vigente.fechaVencimiento,'dd/MM/yyyy')} + ' (' + ${vigente.diasRestantes} + ' días).'"></span>
+        <span th:if="${vigente == null}">No tienes una membresía vigente. Acércate a recepción para inscribirte.</span>
+    </div>
+    <section class="card section-gap"><div class="toolbar"><div><h2>Historial de membresías</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Plan</th><th>Periodo</th><th>Precio</th><th>Pagado</th><th>Estado</th></tr></thead>
+            <tbody><tr th:each="m : ${membresias}">
+                <td th:text="${m.plan.nombre}"></td>
+                <td class="mono" th:text="${#temporals.format(m.fechaInicio,'dd/MM/yyyy')} + ' – ' + ${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(m.precio,1,2)}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(m.montoPagado,1,2)}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${m.estado})}"></span></td></tr>
+            <tr th:if="${#lists.isEmpty(membresias)}"><td colspan="5" class="empty"><strong>Sin membresías.</strong></td></tr>
+            </tbody></table></div></section>
+    <section class="card section-gap"><div class="toolbar"><div><p class="eyebrow">RF-05.8</p><h2>Mis pagos</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th>Monto</th><th>Estado</th></tr></thead>
+            <tbody><tr th:each="p : ${pagos}">
+                <td class="mono" th:text="${#temporals.format(p.fechaPago,'dd/MM/yyyy')}"></td>
+                <td th:text="${p.concepto}"></td><td th:text="${p.metodoPago}"></td>
+                <td class="price" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto,1,2)}"></td>
+                <td><span th:replace="~{fragmentos/ui :: estado(${p.estado})}"></span></td></tr>
+            <tr th:if="${#lists.isEmpty(pagos)}"><td colspan="5" class="empty"><strong>Sin pagos.</strong></td></tr>
+            </tbody></table></div></section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

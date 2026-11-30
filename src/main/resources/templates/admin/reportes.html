@@ -13,9 +13,12 @@
         </div>
     </header>
     <form th:action="@{/admin/reportes}" method="get" class="card card-body-pad filter-bar">
-        <div class="field"><label for="desde">Desde</label><input id="desde" type="date" name="desde" th:value="${reporte.desde}"></div>
-        <div class="field"><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta" th:value="${reporte.hasta}"></div>
+        <div class="field"><label for="desde">Desde</label><input id="desde" type="date" name="desde"
+                th:value="${reporte.desde}"></div>
+        <div class="field"><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta"
+                th:value="${reporte.hasta}"></div>
         <button class="btn primary">Filtrar</button>
+        <a th:href="@{/admin/reportes}" class="btn secondary">Este mes</a>
     </form>
 
     <section class="stats section-gap">

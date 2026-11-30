@@ -1031,13 +1031,43 @@
     </div>
 </section>
 
-<footer th:fragment="footer" class="footer">
-    <div class="container footer-inner">
-        <div>
-            <strong>IMPERIUM CROSS</strong>
-            <span>La constancia construye resultados.</span>
+<footer th:fragment="footer" class="footer site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <strong>IMPERIUM <em>CROSS</em></strong>
+                <p>Box de entrenamiento funcional en Chosica. La constancia construye resultados.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navegación</h4>
+                <ul>
+                    <li><a th:href="@{/dashboard}">Mi panel</a></li>
+                    <li><a th:href="@{/tienda}">Tienda</a></li>
+                    <li th:if="${navCliente}"><a th:href="@{/cliente/clases}">Clases</a></li>
+                    <li th:if="${navAdmin}"><a th:href="@{/admin/reportes}">Reportes</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Servicios</h4>
+                <ul>
+                    <li>Clases y reservas</li>
+                    <li>WOD y progreso</li>
+                    <li>Membresías</li>
+                    <li th:if="${navNutricion}">Nutrición</li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contacto</h4>
+                <ul>
+                    <li>Chosica, Lima, Perú</li>
+                    <li>contacto@imperiumcross.pe</li> <!-- ajustar al correo real -->
+                </ul>
+            </div>
         </div>
-        <span>Sistema integral de gestión · Spring Boot · Spring Security · JWT · MySQL</span>
+        <div class="footer-bottom">
+            <span>© 2026 Imperium Cross. Todos los derechos reservados.</span>
+            <span>Spring Boot · Spring Security · JWT · PostgreSQL</span>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

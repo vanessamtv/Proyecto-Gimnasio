@@ -24,7 +24,7 @@
         <div class="stat"><span>Pagado</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(m.montoPagado,1,2)}"></strong><small>Pagos confirmados</small></div>
         <div class="stat" th:classappend="${m.saldo.signum() > 0} ? 'stat-dark'"><span>Saldo</span><strong th:text="'S/ ' + ${#numbers.formatDecimal(m.saldo,1,2)}"></strong><small>Por pagar</small></div>
     </section>
-    <div class="grid-2 section-gap" style="grid-template-columns: 2fr 1fr">
+    <div class="grid-2 grid-2-wide section-gap">
         <section class="card">
             <div class="toolbar"><div><h2>Pagos de esta membresía</h2></div></div>
                 <div class="table-wrap"><table>

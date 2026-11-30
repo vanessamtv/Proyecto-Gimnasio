@@ -31,7 +31,7 @@ export DB_PASSWORD="tu_clave_de_postgres"
 ./mvnw spring-boot:run
 ```
 
-3. Abre `http://localhost:8080` (o el puerto que elegiste) cuando aparezca `Started GimnasioApplication`.
+3. Abre `http://localhost:8089` (o el puerto que elegiste) cuando aparezca `Started GimnasioApplication`.
 
 Variables opcionales: `DB_URL` (por defecto `jdbc:postgresql://localhost:5432/dbimperiumcross`),
 `DB_USER` (por defecto `postgres`), `JWT_SECRET`, `ADMIN_PASSWORD`, `ENTRENADOR_PASSWORD`, `NUTRICIONISTA_PASSWORD`.

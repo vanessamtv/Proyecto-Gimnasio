@@ -21,7 +21,7 @@
                     th:attr="data-action=@{/admin/pedidos/{id}/estado(id=${pedido.id},estado='CANCELADO')},data-texto='¿Cancelar el pedido? El stock se devuelve al inventario.'">Cancelar pedido</button>
         </div>
     </header>
-    <div class="grid-2" style="grid-template-columns: 2fr 1fr">
+    <div class="grid-2 grid-2-wide">
         <div>
             <section class="card"><div class="toolbar"><div><p class="eyebrow">DETALLE_PEDIDO</p><h2>Productos</h2></div></div>
             <div class="table-wrap"><table>

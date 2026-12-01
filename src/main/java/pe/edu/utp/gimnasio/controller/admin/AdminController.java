@@ -91,15 +91,47 @@ public class AdminController {
 
     // ---------------- Usuarios y roles ----------------
 
+    /**
+     * Listado con filtros combinables: rol y rango de fecha de registro (fecha_creacion del usuario).
+     * Los conteos salen de PostgreSQL con los mismos filtros que el listado.
+     */
     @GetMapping("/usuarios")
-    public String usuarios(Model model) {
-        model.addAttribute("usuarios", usuarioService.listar());
+    public String usuarios(@RequestParam(required = false) String rol,
+                           @RequestParam(required = false)
+                           @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+                           java.time.LocalDate desde,
+                           @RequestParam(required = false)
+                           @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+                           java.time.LocalDate hasta,
+                           @RequestParam(defaultValue = "0") int page, Model model) {
+        // Solo se aceptan los 4 roles del sistema; cualquier otro valor equivale a "todos"
+        String filtroRol = java.util.List.of(Rol.ADMIN, Rol.ENTRENADOR, Rol.CLIENTE, Rol.NUTRICIONISTA)
+                .contains(rol == null ? "" : rol.toUpperCase()) ? rol.toUpperCase() : "";
+        if (desde != null && hasta != null && desde.isAfter(hasta)) {
+            java.time.LocalDate t = desde; desde = hasta; hasta = t;   // rango invertido: se corrige
+            model.addAttribute("avisoFiltro", "La fecha inicial era posterior a la final; se invirtió el rango.");
+        }
+        var pagina = usuarioService.filtrar(filtroRol, desde, hasta, page);
+        var encontrados = usuarioService.contarPorRol(filtroRol, desde, hasta);
+
+        model.addAttribute("usuarios", pagina.getContent());
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("encontrados", encontrados);
+        model.addAttribute("totalEncontrados", pagina.getTotalElements());
+        model.addAttribute("filtroRol", filtroRol);
+        model.addAttribute("desde", desde);
+        model.addAttribute("hasta", hasta);
+        model.addAttribute("hayFiltros", !filtroRol.isEmpty() || desde != null || hasta != null);
+        // La paginacion conserva los filtros
+        model.addAttribute("rutaUsuarios", org.springframework.web.util.UriComponentsBuilder.fromPath("/admin/usuarios")
+                .queryParamIfPresent("rol", java.util.Optional.of(filtroRol).filter(r -> !r.isEmpty()))
+                .queryParamIfPresent("desde", java.util.Optional.ofNullable(desde))
+                .queryParamIfPresent("hasta", java.util.Optional.ofNullable(hasta))
+                .build().toUriString());
+
         model.addAttribute("roles", usuarioService.roles());
-        model.addAttribute("conteo", java.util.Map.of(
-                Rol.ADMIN, usuarioService.contarPorRol(Rol.ADMIN),
-                Rol.ENTRENADOR, usuarioService.contarPorRol(Rol.ENTRENADOR),
-                Rol.CLIENTE, usuarioService.contarPorRol(Rol.CLIENTE),
-                Rol.NUTRICIONISTA, usuarioService.contarPorRol(Rol.NUTRICIONISTA)));
+        // Totales del sistema (sin filtros) para la tabla de roles: misma consulta agrupada
+        model.addAttribute("conteo", usuarioService.contarPorRol("", null, null));
         if (!model.containsAttribute("admin")) {
             model.addAttribute("admin", new AdminForm());
         }

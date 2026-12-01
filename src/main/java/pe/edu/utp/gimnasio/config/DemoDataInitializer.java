@@ -33,6 +33,7 @@ public class DemoDataInitializer {
     private static final Logger log = LoggerFactory.getLogger(DemoDataInitializer.class);
     private static final String MARCA = "demo.cargado";
     private static final String MARCA_CLIENTES = "demo.clientes100";
+    private static final String MARCA_FECHAS = "demo.fechas-usuarios";
     private static final int TOTAL_CLIENTES = 100;
     public static final String CLAVE_CLIENTES = "Cliente#2026";
     private static final String CLAVE_ENTRENADOR = "Coach#2026";
@@ -145,6 +146,28 @@ public class DemoDataInitializer {
                 log.error("No se pudieron completar los clientes de demostracion: {}", ex.getMessage(), ex);
             }
         }
+        // Fecha de registro de las cuentas demo (para que el filtro por fechas de Usuarios tenga sentido)
+        if (!parametros.existsById(MARCA_FECHAS)) {
+            try {
+                tx.executeWithoutResult(status -> alinearFechasDeRegistro());
+            } catch (RuntimeException ex) {
+                log.error("No se pudieron ajustar las fechas de registro demo: {}", ex.getMessage(), ex);
+            }
+        }
+    }
+
+    /**
+     * Solo cuentas de demostracion: el cliente toma como fecha de registro de su cuenta la misma de su ficha
+     * (repartidas en los ultimos 6 meses) y el personal demo una fecha anterior. Las cuentas reales no se tocan.
+     */
+    private void alinearFechasDeRegistro() {
+        int clientesAjustados = usuarios.alinearFechasClientesDemo();
+        LocalDate base = LocalDate.now();
+        usuarios.cambiarFechaCreacion(List.of("entrenador2@imperiumcross.pe", "entrenador3@imperiumcross.pe"),
+                base.minusDays(210).atTime(8, 30));
+        usuarios.cambiarFechaCreacion(List.of("nutricionista2@imperiumcross.pe"), base.minusDays(150).atTime(8, 30));
+        parametros.save(new ParametroSistema(MARCA_FECHAS, LocalDateTime.now().toString()));
+        log.info(">>> Fecha de registro ajustada en {} cuentas de clientes demo.", clientesAjustados);
     }
 
     /** Clientes 13 a 100: personas ficticias con cuenta (Cliente#2026); la mitad con membresia mensual activa. */

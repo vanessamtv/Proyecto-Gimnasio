@@ -838,3 +838,52 @@ body {
 .filter-bar .btn {
     min-height: 45px;
 }
+
+/* ---------- Filtro de Usuarios y roles: una franja compacta ---------- */
+.filtro-usuarios {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 12px;
+    padding: 14px 26px;
+    border-bottom: 1px solid var(--line);
+    background: #fafbfc;
+}
+.filtro-campo { display: flex; flex-direction: column; gap: 3px; margin: 0; }
+.filtro-campo span { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.filtro-campo select,
+.filtro-campo input { width: auto; min-width: 140px; min-height: 34px; padding: 5px 10px; font-size: 13px; }
+.filtro-botones { display: flex; gap: 6px; align-items: center; }
+.filtro-resultados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 12px 26px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+.filtro-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filtro-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: none;
+    background: #fff;
+}
+.filtro-chip b { color: var(--ink); }
+.filtro-chip:hover { border-color: var(--red); color: var(--ink); }
+.filtro-chip.activo { border-color: var(--red); background: #c72c3912; color: var(--red); }
+.filtro-chip.activo b { color: var(--red); }
+.filtro-aviso { padding: 8px 26px; font-size: 12px; color: #8a5a00; background: #fff7e6; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) {
+    .filtro-usuarios, .filtro-resultados { padding-left: 20px; padding-right: 20px; }
+    .filtro-campo { flex: 1 1 140px; }
+    .filtro-campo select, .filtro-campo input { width: 100%; min-width: 0; }
+}

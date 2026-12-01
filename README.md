@@ -78,9 +78,10 @@ También puedes crear tu propia cuenta de cliente en **/registro** y entrar con 
 4. **Cliente** (`cliente1@…`, en otra ventana o incógnito): reserva una clase (no se puede reservar dos veces ni
    superar la capacidad), registra su resultado del WOD, agrega productos al carrito y confirma el pedido.
 5. **Nutricionista**: pacientes, comparación de mediciones (Δ peso, % grasa) y plan por comidas.
-6. **Admin**: asistencias con historial filtrable, cobra el pedido (descuenta stock) y descarga **Reportes › PDF**.
-7. Menú de usuario › **Demostración JWT** (`/demo/jwt`): token decodificado y pruebas 200 / 401 / 403.
-8. **Cerrar sesión** y pulsar *Atrás* en el navegador: vuelve al login, no muestra la página anterior.
+6. **Admin** › Usuarios y roles: filtra por **rol** y por **fecha de registro** (se combinan); arriba del listado se ven el total y la cantidad por rol, calculados en PostgreSQL.
+7. **Admin**: asistencias con historial filtrable, cobra el pedido (descuenta stock) y descarga **Reportes › PDF**.
+8. Menú de usuario › **Demostración JWT** (`/demo/jwt`): token decodificado y pruebas 200 / 401 / 403.
+9. **Cerrar sesión** y pulsar *Atrás* en el navegador: vuelve al login, no muestra la página anterior.
 
 ## Estructura
 

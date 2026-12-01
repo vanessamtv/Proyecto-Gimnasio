@@ -1,5 +1,7 @@
 package pe.edu.utp.gimnasio.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,10 +16,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -51,17 +56,46 @@ public class UsuarioService {
 
     // ---------------- Consultas ----------------
 
-    public List<Usuario> listar() {
-        return usuarioRepository.findAllByOrderByRolNombreAscCorreoAsc();
+    public static final int USUARIOS_POR_PAGINA = 25;
+    private static final LocalDate FECHA_MINIMA = LocalDate.of(2000, 1, 1);
+    private static final LocalDate FECHA_MAXIMA = LocalDate.of(2999, 12, 31);
+
+    /** Usuarios filtrados por rol y por fecha de registro (ambos opcionales y combinables). */
+    public Page<Usuario> filtrar(String rol, LocalDate desde, LocalDate hasta, int pagina) {
+        return usuarioRepository.filtrar(rolONada(rol), inicio(desde), finExclusivo(hasta),
+                PageRequest.of(Math.max(pagina, 0), USUARIOS_POR_PAGINA));
+    }
+
+    /**
+     * Cantidad de usuarios por rol con los mismos filtros. Siempre devuelve los 4 roles (con 0 si no hay)
+     * en orden fijo; sin filtros da los totales del sistema.
+     */
+    public Map<String, Long> contarPorRol(String rol, LocalDate desde, LocalDate hasta) {
+        Map<String, Long> conteo = new LinkedHashMap<>();
+        for (String r : List.of(Rol.ADMIN, Rol.ENTRENADOR, Rol.CLIENTE, Rol.NUTRICIONISTA)) conteo.put(r, 0L);
+        for (Object[] fila : usuarioRepository.contarPorRol(rolONada(rol), inicio(desde), finExclusivo(hasta))) {
+            conteo.put((String) fila[0], ((Number) fila[1]).longValue());
+        }
+        return conteo;
+    }
+
+    private static String rolONada(String rol) {
+        return rol == null || rol.isBlank() ? "" : rol.trim().toUpperCase();
+    }
+
+    private static LocalDateTime inicio(LocalDate desde) {
+        return (desde == null ? FECHA_MINIMA : desde).atStartOfDay();
+    }
+
+    /** Fin exclusivo: el dia siguiente a las 00:00, asi se incluye todo el dia "hasta". */
+    private static LocalDateTime finExclusivo(LocalDate hasta) {
+        return (hasta == null ? FECHA_MAXIMA : hasta).plusDays(1).atStartOfDay();
     }
 
     public List<Rol> roles() {
         return rolRepository.findAll();
     }
 
-    public long contarPorRol(String rol) {
-        return usuarioRepository.countByRolNombre(rol);
-    }
 
     public Usuario buscarPorId(Long id) {
         return usuarioRepository.findById(id)

@@ -23,9 +23,9 @@
 <!-- Paginacion estilo Google: "Cr" + una "o" por pagina + "ss". Muestra hasta 10 paginas alrededor de la actual. -->
 <nav th:fragment="paginacion(pagina, ruta)" class="paginador" th:if="${pagina.totalPages > 1}" aria-label="Paginación"
      th:with="actual=${pagina.number},
-              base=${pagina.number - 5 < pagina.totalPages - 10 ? pagina.number - 5 : pagina.totalPages - 10},
-              desde=${base < 0 ? 0 : base},
-              hasta=${desde + 9 > pagina.totalPages - 1 ? pagina.totalPages - 1 : desde + 9}">
+              pBase=${pagina.number - 5 < pagina.totalPages - 10 ? pagina.number - 5 : pagina.totalPages - 10},
+              pDesde=${pBase < 0 ? 0 : pBase},
+              pHasta=${pDesde + 9 > pagina.totalPages - 1 ? pagina.totalPages - 1 : pDesde + 9}">
     <div class="paginador-fila">
         <a th:if="${pagina.hasPrevious()}" class="paginador-flecha"
            th:href="@{${ruta}(page=${actual - 1},q=${q},estado=${estado},todos=${todos})}" aria-label="Página anterior">
@@ -35,7 +35,7 @@
 
         <div class="paginador-paginas">
             <span class="paginador-letra marca" aria-hidden="true">Cr</span>
-            <th:block th:each="n : ${#numbers.sequence(desde, hasta)}">
+            <th:block th:each="n : ${#numbers.sequence(pDesde, pHasta)}">
                 <a th:if="${n != actual}" class="paginador-pagina"
                    th:href="@{${ruta}(page=${n},q=${q},estado=${estado},todos=${todos})}"
                    th:attr="aria-label=|Ir a la página ${n + 1}|">

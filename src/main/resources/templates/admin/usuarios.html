@@ -35,12 +35,58 @@
         <section class="card">
             <div class="toolbar"><div><h2>Usuarios</h2>
                 <span class="muted">Entrenadores, nutricionistas y clientes se crean desde su propio módulo.</span></div></div>
+
+            <!-- Filtros combinables: rol + fecha de registro. Pequeno y en una sola franja. -->
+            <form th:action="@{/admin/usuarios}" method="get" class="filtro-usuarios" role="search" aria-label="Filtrar usuarios">
+                <label class="filtro-campo">
+                    <span>Rol</span>
+                    <select name="rol">
+                        <option value="" th:selected="${filtroRol == ''}">Todos</option>
+                        <option value="ADMIN" th:selected="${filtroRol == 'ADMIN'}">Administrador</option>
+                        <option value="ENTRENADOR" th:selected="${filtroRol == 'ENTRENADOR'}">Entrenador</option>
+                        <option value="CLIENTE" th:selected="${filtroRol == 'CLIENTE'}">Cliente</option>
+                        <option value="NUTRICIONISTA" th:selected="${filtroRol == 'NUTRICIONISTA'}">Nutricionista</option>
+                    </select>
+                </label>
+                <label class="filtro-campo">
+                    <span>Registro desde</span>
+                    <input type="date" name="desde" th:value="${desde}">
+                </label>
+                <label class="filtro-campo">
+                    <span>hasta</span>
+                    <input type="date" name="hasta" th:value="${hasta}">
+                </label>
+                <div class="filtro-botones">
+                    <button type="submit" class="btn small primary">Filtrar</button>
+                    <a th:if="${hayFiltros}" th:href="@{/admin/usuarios}" class="btn small ghost">Limpiar</a>
+                </div>
+            </form>
+
+            <!-- Resultados reales (PostgreSQL) con los mismos filtros del listado -->
+            <div class="filtro-resultados" aria-live="polite">
+                <strong th:text="${totalEncontrados} + (${totalEncontrados == 1} ? ' usuario encontrado' : ' usuarios encontrados')">0 usuarios encontrados</strong>
+                <span class="filtro-chips">
+                    <a th:each="e : ${encontrados}" class="filtro-chip"
+                       th:classappend="${filtroRol == e.key} ? 'activo'"
+                       th:href="@{/admin/usuarios(rol=${e.key},desde=${desde},hasta=${hasta})}"
+                       th:title="'Ver solo ' + ${e.key == 'ADMIN' ? 'administradores' : (e.key == 'ENTRENADOR' ? 'entrenadores' : (e.key == 'CLIENTE' ? 'clientes' : 'nutricionistas'))}">
+                        <span th:text="${e.key == 'ADMIN' ? 'Administradores' : (e.key == 'ENTRENADOR' ? 'Entrenadores' : (e.key == 'CLIENTE' ? 'Clientes' : 'Nutricionistas'))}">Rol</span>
+                        <b th:text="${e.value}">0</b>
+                    </a>
+                </span>
+            </div>
+            <div th:if="${avisoFiltro}" class="filtro-aviso" th:text="${avisoFiltro}"></div>
+
             <div class="table-wrap"><table>
-                <thead><tr><th>Correo</th><th>Rol</th><th>Estado</th><th class="right">Acciones</th></tr></thead>
+                <thead><tr><th>Correo</th><th>Rol</th><th>Registro</th><th>Estado</th><th class="right">Acciones</th></tr></thead>
                 <tbody>
+                <tr th:if="${#lists.isEmpty(usuarios)}">
+                    <td colspan="5" class="muted" style="text-align:center;padding:28px">No hay usuarios con esos filtros.</td>
+                </tr>
                 <tr th:each="u : ${usuarios}">
                     <td><strong th:text="${u.correo}"></strong><small class="cell-sub" th:text="${u.nombreMostrar}"></small></td>
                     <td th:text="${u.rol.etiqueta}"></td>
+                    <td th:text="${#temporals.format(u.fechaCreacion, 'dd/MM/yyyy')}">01/01/2026</td>
                     <td><span th:replace="~{fragmentos/ui :: estado(${u.activo} ? 'ACTIVO' : 'INACTIVO')}"></span></td>
                     <td><div class="actions end nowrap">
                         <button type="button" class="btn small secondary" data-bs-toggle="modal" data-bs-target="#modalConfirmar"
@@ -53,6 +99,7 @@
                     </div></td>
                 </tr>
                 </tbody></table></div>
+            <nav th:replace="~{fragmentos/ui :: paginacion(${pagina}, ${rutaUsuarios})}"></nav>
         </section>
 
         <form th:action="@{/admin/usuarios/admins}" th:object="${admin}" method="post" class="card form-card" novalidate>
